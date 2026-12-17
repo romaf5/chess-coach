@@ -108,7 +108,7 @@ def make_plan(minutes: int) -> dict[str, Any]:
     return {"tasks": tasks, "minutes": sum(t["minutes"] for t in tasks), "focus": focus}
 
 
-def activity(weeks: int = 14) -> list[dict[str, Any]]:
+def activity(weeks: int = 26) -> list[dict[str, Any]]:
     start = date.today() - timedelta(days=date.today().weekday() + 7 * (weeks - 1))
     with db.connect() as con:
         n = {r["day"]: r["c"] for r in con.execute("SELECT day, COUNT(*) c FROM activity GROUP BY day")}

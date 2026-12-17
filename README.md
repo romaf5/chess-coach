@@ -12,7 +12,7 @@ You need Python 3.12. Tested on Linux (WSL).
 ./run.sh
 ```
 
-Open http://localhost:8000. The first run downloads Stockfish, the Lichess puzzles and the endgame tables, which takes a while. After that only game import needs the internet.
+Open http://localhost:8000. The first run downloads Stockfish, the Lichess puzzles and the endgame tables, about 400 MB in all. After that only game import needs the internet.
 
 `./run.sh --port 9000` changes the port. `./run.sh --host 0.0.0.0` makes it reachable from your phone; there is no login, so only do that at home.
 
