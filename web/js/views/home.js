@@ -52,7 +52,7 @@ function latest(games) {
   if (!games.length) return h('section.latest', h('strong', 'Your games'), h('p.muted', 'Import them from chess.com or Lichess and your mistakes become puzzles.'), h('a', { href: '#/games' }, 'Import games'));
   return h('section.latest', h('div.head', h('strong', 'Your latest games'), h('a.small', { href: '#/games' }, 'All games')),
     h('ul', games.slice(0, 3).map(g => h('li', h('a', { href: '#/games/' + g.id },
-      h('span.outcome.' + g.outcome, cap(g.outcome)), h('span.who', g.color === 'white' ? g.black : g.white), h('small', g.reviewed ? `${g.accuracy ?? '–'}% accuracy` : 'Review'))))));
+      h('span.outcome.' + g.outcome, cap(g.outcome)), h('span.who', (g.color === 'white' ? g.black : g.white).replace(/^\?$/, 'Unknown player')), h('small', g.reviewed ? `${g.accuracy ?? '–'}% accuracy` : 'Review'))))));
 }
 
 function welcome(s, done) {

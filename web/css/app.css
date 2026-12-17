@@ -132,10 +132,10 @@ legend { padding: 0 0 6px; font-weight: 600; }
 .latest { flex: 1; }
 .latest ul { list-style: none; display: grid; align-content: space-evenly; flex: 1; }
 .latest li + li { border-top: 1px solid var(--line); }
-.latest li a { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; color: var(--ink); text-decoration: none; }
+.latest li a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; color: var(--ink); text-decoration: none; }
 .latest li a:hover .who { text-decoration: underline; text-underline-offset: 3px; }
 .latest .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.latest .outcome { text-align: center; }
+.latest .outcome { text-align: center; min-width: 58px; }
 .latest small { color: var(--accent); font-weight: 600; }
 .dailycard { display: grid; gap: 12px; color: var(--ink); text-decoration: none; }
 .dailycard, .activity, .latest { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px 18px; }
@@ -374,6 +374,7 @@ button:active:not(:disabled), .button:active { transform: scale(.96); }
   .page { padding: 16px 14px 48px; }
   .stage, .columns, .columns.even, .day { grid-template-columns: minmax(0, 1fr); }
   .beside { grid-column: auto; grid-row: auto; }
+  .day .plan { grid-auto-rows: auto; }
   .stage { gap: 14px; }
   .cg-wrap coords { font-size: 8px; }
   .scan div { grid-template-columns: 120px 1fr; }
