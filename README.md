@@ -14,7 +14,16 @@ You need Python 3.12. Tested on Linux (WSL).
 
 Open http://localhost:8000. The first run downloads Stockfish, the Lichess puzzles and the endgame tables, about 400 MB in all. After that only game import needs the internet.
 
-`./run.sh --port 9000` changes the port. `./run.sh --host 0.0.0.0` makes it reachable from your phone; there is no login, so only do that at home.
+`./run.sh --port 9000` changes the port.
+
+## On your phone
+
+The phone must be on the same Wi-Fi and the computer has to be on. There is no login, so only do this at home.
+
+- Windows with WSL: start the app, then run `tools/phone.sh` once. It prints the address to open. Add `--port 9000` if you changed the app's port. `tools/phone.sh --off` undoes it.
+- Linux: start with `./run.sh --host 0.0.0.0` and open `http://<computer's IP>:8000`. On other networks, such as a hotel's, start it without `--host`.
+
+To keep it like an app, use "Add to Home Screen" in the phone's browser.
 
 ## Limits
 
