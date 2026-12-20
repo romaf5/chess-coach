@@ -1,0 +1,25 @@
+name: newcomer on a Mac
+on: { push: { branches: [check-everywhere] } }
+permissions: { contents: read }
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - name: Full first run, nothing prepared
+        run: |
+          python3 --version; which -a python3 stockfish || true; /bin/bash --version | head -1
+          (/bin/bash ./run.sh --host 0.0.0.0 > run.log 2>&1 &)
+          for i in $(seq 3600); do curl -s localhost:8000 | grep -q "<title>Chess Coach" && break; sleep 1; done
+          grep -v '%' run.log | sed -E 's/[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+/IP/'; curl -sf localhost:8000/api/home | head -c 200
+          a=$(grep -oE 'http://[0-9.]+:8000' run.log | tail -1); curl -s -o /dev/null -w 'phone address answers: %{http_code}\n' "$a"
+          file data/engine/stockfish; tools/phone.sh || true
+      - name: Safari and Firefox engines
+        run: |
+          python3 -m venv pw && pw/bin/pip install -q playwright && pw/bin/playwright install webkit firefox > /dev/null
+          pw/bin/python tmpcheck/ui.py webkit http://localhost:8000 shots; r=$?
+          pw/bin/python tmpcheck/ui.py firefox http://localhost:8000 shots || r=1; exit $r
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: shots, path: shots, retention-days: 1 }
