@@ -1,6 +1,7 @@
 import { add, api, h, fill, toast, celebrate, cap } from '../util.js';
 import { Board } from '../board.js';
 import { heatmap } from '../charts.js';
+import { festive, village } from '../festive.js';
 
 export default async function home(root) {
   const [d, daily, p, games] = await Promise.all([api('home'), api('puzzles/daily'), api('progress'), api('games')]);
@@ -9,11 +10,10 @@ export default async function home(root) {
 
   if (!d.settings.configured) add(root, welcome(d.settings, () => { fill(root); home(root); }));
 
-  add(root, h('header.today',
-    h('div', h('h1', 'Today'), h('p.muted', left.length
-      ? `About ${left.reduce((n, t) => n + t.minutes, 0)} minutes left. Stop whenever you like, the plan starts fresh tomorrow.`
-      : 'Plan complete. Anything from here is a bonus.')),
-    next && h('a.button.primary', { href: next.link }, d.tasks.some(t => t.done) ? 'Continue training' : 'Start training')));
+  const minutes = left.reduce((n, t) => n + t.minutes, 0), start = next && h('a.button.primary', { href: next.link }, d.tasks.some(t => t.done) ? 'Continue training' : 'Start training');
+  const [head, stop] = festive() ? village(d.tasks, left.length ? `About ${minutes} minutes of training left today.` : 'Plan complete.', start)
+    : [h('header.today', h('div', h('h1', 'Today'), h('p.muted', left.length ? `About ${minutes} minutes left. Stop whenever you like, the plan starts fresh tomorrow.` : 'Plan complete. Anything from here is a bonus.')), start)];
+  add(root, head);
 
   const share = 100 * d.tasks.reduce((n, t) => n + Math.min(1, t.done / t.target), 0) / Math.max(1, d.tasks.length);
   add(root, h('div.meter', { role: 'progressbar', 'aria-label': 'Plan for today', 'aria-valuenow': Math.round(share), 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i', { style: `width:${share}%` })));
@@ -23,7 +23,7 @@ export default async function home(root) {
   const board = new Board({ coordinates: false });
   board.set(daily.fen, { orientation: daily.fen.split(' ')[1] === 'w' ? 'black' : 'white' });
   board.play(daily.moves[0], true);
-  const mover = daily.fen.split(' ')[1] === 'w' ? 'Black' : 'White', due = d.due.puzzle + d.due.mistake + d.due.opening;
+  const mover = daily.fen.split(' ')[1] === 'w' ? 'Black' : 'White', due = Object.values(d.due).reduce((a, b) => a + b, 0);
   add(root, h('div.day',
     h('ol.plan', d.tasks.map(t => {
       const done = t.done >= t.target;
@@ -45,7 +45,7 @@ export default async function home(root) {
       h('section.activity', h('h2', 'Your last six months'), heatmap(p.activity),
         h('p.muted.small', d.streak ? `${d.streak} day${d.streak > 1 ? 's' : ''} in a row.` : 'Train today to start a streak.')))));
   board.ground.redrawAll();
-  return () => board.destroy();
+  return () => { stop?.(); board.destroy(); };
 }
 
 function latest(games) {

@@ -5,7 +5,7 @@ import asyncio
 import chess
 import pytest
 
-from coach import openings
+from coach import openings, traps
 from coach.content.classics import CLASSICS
 from coach.content.endgames import DRILLS
 from coach.content.lessons import LESSONS
@@ -53,6 +53,96 @@ def test_opening_moves_are_sound():
 
     bad = [x for x in with_engine(job) if x[2] > 80]
     assert not bad
+
+
+def test_opponent_mistakes_can_be_punished():
+    """Every mistake in the opening drills is by the other side, loses something, and has a good answer."""
+    lines = {l["ref"]: l for c in openings.courses() for l in c["lines"]}
+
+    async def job(pool):
+        async def check(line, x):
+            board = chess.Board()
+            for m in line["moves"][: x["ply"]]:
+                board.push_uci(m["uci"])
+            assert board.turn != (line["side"] == "white") and x["uci"] != line["moves"][x["ply"]]["uci"], line["ref"]
+            after = board.copy()
+            after.push(after.parse_uci(x["uci"]))
+            answer = after.copy()
+            for s in x["steps"]:
+                assert answer.san(answer.parse_uci(s["uci"])) == s["san"], line["ref"]
+                answer.push_uci(s["uci"])
+            assert x["cost"] or answer.is_checkmate(), line["ref"]
+            first = after.copy()
+            first.push_uci(x["steps"][0]["uci"])
+            best, bad, good = await asyncio.gather(*(pool.analyse(b, depth=16, seconds=20) for b in (board, after, first)))
+            them = board.turn
+            return line["ref"], x["san"], best[0].win(them) - bad[0].win(them), bad[0].win(not them) - good[0].win(not them)
+
+        return await asyncio.gather(*(check(l, x) for l in lines.values() for x in l["mistakes"]))
+
+    found = with_engine(job)
+    assert len(found) > 30 and not [f for f in found if f[2] < 7 or f[3] > 7]
+
+
+def test_traps_keep_their_promises():
+    """The mistake is a mistake, the punishment and the escape are good moves, and the prize is real."""
+
+    async def job(pool):
+        async def drop(board, uci, depths=(16, 20)):
+            """What a move costs, in winning chances. A second, deeper look before calling it bad."""
+            after = board.copy()
+            after.push_uci(uci)
+            if after.is_checkmate():
+                return 0.0
+            for depth in depths:
+                best, got = await asyncio.gather(
+                    pool.analyse(board, depth=depth, seconds=20), pool.analyse(after, depth=depth, seconds=20))
+                cost = best[0].win(board.turn) - got[0].win(board.turn)
+                if cost < 8:
+                    break
+            return cost
+
+        async def check(t):
+            bad, board, setter = [], chess.Board(), t["setter"] == "white"
+            for m in t["lead"]:
+                if t["play"] and board.turn == setter and (cost := await drop(board, m["uci"])) >= 10:
+                    bad.append(f"{m['san']} is not worth playing: {cost:.0f}")
+                board.push_uci(m["uci"])
+            assert board.turn != setter, t["id"]
+
+            fall = board.copy()
+            # A bait that only gives up a good position is a mild mistake: the Vienna's exf4 costs about 6 points.
+            if (cost := await drop(fall, t["fall"][0]["uci"], (20,))) < (4 if t["prize"] == "position" else 6):
+                bad.append(f"{t['fall'][0]['san']} is no mistake: {cost:.1f}")
+            for m in t["fall"]:
+                if fall.turn == setter and (cost := await drop(fall, m["uci"])) >= 8:
+                    bad.append(f"{m['san']} is not the punishment: {cost:.0f}")
+                fall.push_uci(m["uci"])
+            if t["prize"] == "mate":
+                if not fall.is_checkmate():
+                    bad.append("no mate")
+            else:
+                win = (await pool.analyse(fall, depth=18, seconds=20))[0].win(setter)
+                if win < (75 if t["prize"] == "material" else 52):  # "Better position": the Vienna is about half a pawn
+                    bad.append(f"the prize is only {win:.0f}%")
+
+            for m in t["safe"]:
+                if board.turn != setter and (cost := await drop(board, m["uci"])) >= 8:
+                    bad.append(f"{m['san']} is not safe: {cost:.0f}")
+                board.push_uci(m["uci"])
+            return t["id"], bad
+
+        return await asyncio.gather(*(check(t) for t in traps.catalogue()))
+
+    assert not [x for x in with_engine(job) if x[1]]
+
+
+def test_traps_are_complete():
+    all_traps = traps.catalogue()
+    assert len({t["id"] for t in all_traps}) == len({t["fen"] for t in all_traps}) == len(all_traps)
+    for t in all_traps:
+        assert t["fall"][0]["uci"] != t["safe"][0]["uci"] and t["fall"][0]["note"] and t["lead"][-1]["uci"], t["id"]
+        assert t["sign"] and t["habit"] and t["worth"], t["id"]
 
 
 def test_endgame_goals_are_true():

@@ -2,7 +2,7 @@
 
 A chess trainer that runs on your own computer, made for a player rated 800 to 1000 on chess.com.
 
-It has puzzles, bots with a coach that warns you before a blunder, opening lines, endgame drills, short lessons, and reviews of your own games imported from chess.com or Lichess.
+It has puzzles, bots with a coach that warns you before a blunder, opening lines, opening traps, endgame drills, short lessons, and reviews of your own games imported from chess.com or Lichess.
 
 ## Run it
 
@@ -32,6 +32,14 @@ To keep it like an app, use "Add to Home Screen" in the phone's browser.
 - The coach's explanations come from fixed rules and engine lines. They are good at lost pieces and tactics, and vague about quiet moves.
 - Lichess import has not been tested yet.
 
+## Openings and traps
+
+Play a wrong move in an opening line and the board shows how it gets punished, then you try again. You also practise punishing the usual mistakes of the other side. Each of the 21 traps has three steps: see it, avoid it, set it. Both sections point to your own games where the line or trap came up.
+
+## Winter look
+
+From 1 December to 14 January the app dresses up: snow, lights, and a tree that lights a bauble for every finished task. Settings can turn it off or keep it all year.
+
 ## Data
 
 Your progress is in `data/coach.db`. Back up that file, or delete it to start over. Everything else in `data/` can be downloaded again.
@@ -39,10 +47,11 @@ Your progress is in `data/coach.db`. Back up that file, or delete it to start ov
 ## Code
 
 - `coach/`: Python server (FastAPI)
-- `coach/content/`: openings, endgames and lessons, as plain Python data
+- `coach/content/`: openings, traps, endgames and lessons, as plain Python data
+- `tools/opening_mistakes.py`: finds the mistakes to punish after you change an opening line, takes about five minutes
 - `web/`: the interface, plain JavaScript without a build step
 
-`.venv/bin/python -m pytest` runs the tests. They check every opening move and endgame with Stockfish, so run them after editing the content.
+`.venv/bin/python -m pytest` runs the tests. They check every opening move, trap and endgame with Stockfish, so run them after editing the content.
 
 ## Credits
 

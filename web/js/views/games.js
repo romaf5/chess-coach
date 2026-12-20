@@ -2,8 +2,8 @@ import { add, api, h, fill, coach, badge, toast, keys, cap, evalText, LABELS, go
 import { Board, stage } from '../board.js';
 import { evalGraph } from '../charts.js';
 
-export default async function games(root, [id]) {
-  return id ? review(root, Number(id)) : list(root);
+export default async function games(root, [id], query) {
+  return id ? review(root, Number(id), Number(query.get('at') || 0) - 1) : list(root);
 }
 
 async function list(root) {
@@ -46,7 +46,7 @@ async function analyzed(root, id) {
   try { return await api(`games/${id}/review`, {}); } finally { clearInterval(poll); note.remove(); }
 }
 
-async function review(root, id) {
+async function review(root, id, from) {
   const g = await analyzed(root, id), practice = await api(`games/${id}/mistakes`);
   const board = new Board({ orientation: g.color, evalBar: true }), say = h('div.coach'), list = h('div.moves'), n = g.plies.length;
   const first = g.start.split(' ')[1] === 'b' ? 1 : 0, mineAt = i => ((i + first) % 2 === 0) === (g.color === 'white');
@@ -103,7 +103,7 @@ async function review(root, id) {
       ['best', 'inaccuracy', 'mistake', 'blunder'].map(k => h('tr', h('th', badge(k), ' ' + LABELS[k][0]), h('td', count(k, 'me')), h('td', count(k, 'them')))))),
     h('div.row', practice.length > 0 && h('a.button', { href: '#/puzzles/review' }, `Practice your ${practice.length} mistake${practice.length > 1 ? 's' : ''}`), deeper));
   if (graph) root.querySelector('.boardcol').append(graph.el);
-  show(-1);
+  show(from);
   const off = keys({ ArrowLeft: () => step(-1), ArrowRight: () => step(1), ArrowUp: () => jump(-1), ArrowDown: () => jump(1), Home: () => { stop(); show(-1); }, End: () => { stop(); show(n - 1); }, f: () => board.flip() });
   return () => { stop(); off(); board.destroy(); };
 }

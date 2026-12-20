@@ -55,6 +55,7 @@ DEFAULTS: dict[str, Any] = {
     "lichess": "",
     "sound": True,
     "theme": "auto",
+    "festive": "auto",  # the winter look: auto (December and early January), on or off
     "configured": False,  # has the player answered the first-run questions?
 }
 

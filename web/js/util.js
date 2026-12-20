@@ -44,6 +44,8 @@ export function add(el, ...kids) {
 }
 export const fill = (el, ...kids) => add(el.replaceChildren() || el, ...kids);
 
+const winter = () => 'festive' in document.documentElement.dataset;
+
 // Set when the system asks for less motion.
 export const still = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -80,6 +82,7 @@ export const sound = {
   ctx: null,
   play(kind) {
     if (!this.on) return;
+    if (kind === 'good' && winter()) return this.bells([[1175, 0, .5], [1568, .1, .8]]);
     try {
       this.ctx ||= new AudioContext();
       const notes = { move: [[180, 0, .05]], capture: [[130, 0, .07], [90, .02, .07]], good: [[520, 0, .09], [780, .09, .13]], bad: [[200, 0, .12], [150, .1, .16]] }[kind];
@@ -93,6 +96,32 @@ export const sound = {
         osc.start(t); osc.stop(t + len);
       }
     } catch { /* audio is optional */ }
+  },
+  // Small bells for the winter look: a tone and two overtones that ring out. Notes are [pitch, start, length].
+  bells(notes, loud = .09) {
+    if (!this.on || !navigator.userActivation?.hasBeenActive) return;
+    try {
+      this.ctx ||= new AudioContext();
+      for (const [freq, at, len] of notes) for (const [times, share] of [[1, 1], [2.76, .3], [5.4, .1]]) {
+        const t = this.ctx.currentTime + at, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+        osc.frequency.value = freq * times;
+        gain.gain.setValueAtTime(loud * share, t);
+        gain.gain.exponentialRampToValueAtTime(.0004, t + len / Math.sqrt(times));
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + len);
+      }
+    } catch { /* audio is optional */ }
+  },
+  // The opening of "Shchedryk" by Mykola Leontovych, known in English as "Carol of the Bells".
+  carol() {
+    if (this.singing > performance.now()) return;
+    this.singing = performance.now() + 4600;
+    const beat = .36, notes = [];
+    for (let bar = 0; bar < 4; bar++) {
+      for (const [freq, at] of [[932, 0], [880, 1], [932, 1.5], [784, 2]]) notes.push([freq, (bar * 3 + at) * beat, .9]);
+      notes.push([[392, 349, 311, 294][bar], bar * 3 * beat, 1.6]);
+    }
+    this.bells(notes, .07);
   },
 };
 
@@ -131,12 +160,19 @@ export function countTo(el, from, to, ms = 600) {
   requestAnimationFrame(tick);
 }
 
-// A burst of confetti, kept for real wins: a record, a won game, a finished plan.
+// A burst of confetti, kept for real wins: a record, a won game, a finished plan. In winter it is fireworks and bells.
 export function celebrate(el) {
+  if (winter()) sound.carol();
   if (still.matches) return;
-  const r = el.getBoundingClientRect(), colors = ['accent', 'brass', 'good', 'heat2'];
+  const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + Math.min(r.height / 2, 160);
+  if (!winter()) return burst(x, y, ['var(--accent)', 'var(--brass)', 'var(--good)', 'var(--heat2)']);
+  const shots = [[0, 0, ['#ffc94d', '#ffe39a']], [-.28, -50, ['#ff5a5f', '#ffb3b5']], [.28, -20, ['#6fb7ff', '#5fd38d']], [.05, -80, ['#ffc94d', '#ff5a5f', '#e9f1ff']]];
+  shots.forEach(([dx, dy, colors], i) => setTimeout(() => burst(x + dx * r.width, Math.max(90, y + dy), colors, '.spark'), i * 380));
+}
+
+function burst(left, top, colors, kind = '') {
   for (let i = 0; i < 32; i++) {
-    const bit = h('i.confetti', { style: `left:${r.left + r.width / 2}px;top:${r.top + Math.min(r.height / 2, 160)}px;background:var(--${colors[i % 4]})`, 'aria-hidden': 'true' });
+    const bit = h('i.confetti' + kind, { style: `left:${left}px;top:${top}px;background:${colors[i % colors.length]}`, 'aria-hidden': 'true' });
     const angle = Math.random() * 2 * Math.PI, far = 70 + Math.random() * 170, x = Math.cos(angle) * far, y = Math.sin(angle) * far - 50, turn = Math.random() * 3 - 1.5;
     document.body.append(bit);
     move(bit, [{ transform: 'none', opacity: 1 }, { transform: `translate(${x}px, ${y}px) rotate(${turn}turn)`, opacity: 1, offset: .55 },

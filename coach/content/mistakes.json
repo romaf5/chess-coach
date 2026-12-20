@@ -1,0 +1,1001 @@
+{
+ "italian/quiet": [
+  {
+   "ply": 3,
+   "uci": "f8c5",
+   "san": "Bc5",
+   "steps": [
+    {
+     "uci": "f3e5",
+     "san": "Nxe5",
+     "text": "takes the undefended pawn on e5 for free"
+    }
+   ],
+   "cost": "a pawn",
+   "mate": false
+  }
+ ],
+ "italian/two-knights": [
+  {
+   "ply": 3,
+   "uci": "g8e7",
+   "san": "Ne7",
+   "steps": [
+    {
+     "uci": "f3e5",
+     "san": "Nxe5",
+     "text": "takes the undefended pawn on e5 for free"
+    }
+   ],
+   "cost": "a pawn",
+   "mate": false
+  }
+ ],
+ "italian/philidor": [
+  {
+   "ply": 3,
+   "uci": "c7c5",
+   "san": "c5",
+   "steps": [
+    {
+     "uci": "f3e5",
+     "san": "Nxe5",
+     "text": "takes the undefended pawn on e5 for free"
+    }
+   ],
+   "cost": "a pawn",
+   "mate": false
+  },
+  {
+   "ply": 5,
+   "uci": "f8e7",
+   "san": "Be7",
+   "steps": [
+    {
+     "uci": "d4e5",
+     "san": "dxe5",
+     "text": "wins the pawn on e5"
+    }
+   ],
+   "cost": "a pawn",
+   "mate": false
+  }
+ ],
+ "italian/petrov": [],
+ "italian/damiano": [
+  {
+   "ply": 5,
+   "uci": "f8d6",
+   "san": "Bd6",
+   "steps": [
+    {
+     "uci": "d1h5",
+     "san": "Qh5+",
+     "text": "sets up Qxh8, winning the rook"
+    },
+    {
+     "uci": "g7g6",
+     "san": "g6",
+     "text": ""
+    },
+    {
+     "uci": "e5g6",
+     "san": "Nxg6",
+     "text": "lures the pawn away, and then Qxf7+ wins the queen"
+    },
+    {
+     "uci": "h7g6",
+     "san": "hxg6",
+     "text": ""
+    },
+    {
+     "uci": "h5h8",
+     "san": "Qxh8",
+     "text": "takes the undefended rook on h8 for free"
+    },
+    {
+     "uci": "d8e7",
+     "san": "Qe7",
+     "text": ""
+    },
+    {
+     "uci": "h8g8",
+     "san": "Qxg8+",
+     "text": "takes the undefended knight on g8 for free"
+    }
+   ],
+   "cost": "a rook and a pawn",
+   "mate": false
+  }
+ ],
+ "e4-others/sicilian": [
+  {
+   "ply": 5,
+   "uci": "e7e6",
+   "san": "e6",
+   "steps": [
+    {
+     "uci": "f1b5",
+     "san": "Bb5+",
+     "text": "develops the bishop"
+    },
+    {
+     "uci": "c8d7",
+     "san": "Bd7",
+     "text": ""
+    },
+    {
+     "uci": "d5e6",
+     "san": "dxe6",
+     "text": "takes the pawn on e6, and taking back would cost more"
+    }
+   ],
+   "cost": "a pawn",
+   "mate": false
+  },
+  {
+   "ply": 7,
+   "uci": "c5c4",
+   "san": "c4",
+   "steps": [
+    {
+     "uci": "b1d2",
+     "san": "Nd2",
+     "text": "develops the knight"
+    },
+    {
+     "uci": "g8f6",
+     "san": "Nf6",
+     "text": ""
+    },
+    {
+     "uci": "d2c4",
+     "san": "Nxc4",
+     "text": "wins the pawn on c4"
+    }
+   ],
+   "cost": "a pawn",
+   "mate": false
+  },
+  {
+   "ply": 11,
+   "uci": "e6e5",
+   "san": "e5",
+   "steps": [
+    {
+     "uci": "c3c4",
+     "san": "c4",
+     "text": "threatens the queen on d5"
+    },
+    {
+     "uci": "d5d8",
+     "san": "Qd8",
+     "text": ""
+    },
+    {
+     "uci": "d4e5",
+     "san": "dxe5",
+     "text": "takes the undefended pawn on e5 for free"
+    }
+   ],
+   "cost": "a pawn",
+   "mate": false
+  }
+ ],
+ "e4-others/sicilian-nf6": [
+  {
+   "ply": 5,
+   "uci": "b8c6",
+   "san": "Nc6",
+   "steps": [
+    {
+     "uci": "e5f6",
+     "san": "exf6",
+     "text": "captures the knight on f6 with something worth less"
+    },
+    {
+     "uci": "g7f6",
+     "san": "gxf6",
+     "text": ""
+    }
+   ],
+   "cost": "a knight for a pawn",
+   "mate": false
+  },
+  {
+   "ply": 9,
+   "uci": "d4c3",
+   "san": "dxc3",
+   "steps": [
+    {
+     "uci": "d1d5",
+     "san": "Qxd5",
+     "text": "takes the undefended knight on d5 for free"
+    }
+   ],
+   "cost": "a knight for a pawn",
+   "mate": false
+  }
+ ],
+ "e4-others/french": [],
+ "e4-others/caro": [
+  {
+   "ply": 13,
+   "uci": "b8d7",
+   "san": "Nd7",
+   "steps": [
+    {
+     "uci": "d4f5",
+     "san": "Nxf5",
+     "text": "trades off the bishop on f5"
+    },
+    {
+     "uci": "e6f5",
+     "san": "exf5",
+     "text": ""
+    },
+    {
+     "uci": "d1d5",
+     "san": "Qxd5",
+     "text": "takes the undefended pawn on d5 for free"
+    }
+   ],
+   "cost": "a pawn",
+   "mate": false
+  }
+ ],
+ "e4-others/scandinavian": [
+  {
+   "ply": 5,
+   "uci": "b8d7",
+   "san": "Nd7",
+   "steps": [
+    {
+     "uci": "c3d5",
+     "san": "Nxd5",
+     "text": "takes the undefended queen on d5 for free"
+    }
+   ],
+   "cost": "a queen",
+   "mate": false
+  }
+ ],
+ "e4-others/pirc": [],
+ "london/main": [
+  {
+   "ply": 13,
+   "uci": "d8b6",
+   "san": "Qb6",
+   "steps": [
+    {
+     "uci": "g3d6",
+     "san": "Bxd6",
+     "text": "takes the undefended bishop on d6 for free"
+    },
+    {
+     "uci": "c6d4",
+     "san": "Nxd4",
+     "text": ""
+    }
+   ],
+   "cost": "a bishop for a pawn",
+   "mate": false
+  }
+ ],
+ "london/qb6": [
+  {
+   "ply": 9,
+   "uci": "c8e6",
+   "san": "Be6",
+   "steps": [
+    {
+     "uci": "d4c5",
+     "san": "dxc5",
+     "text": "takes the pawn on c5, and taking back would cost more"
+    },
+    {
+     "uci": "b6b3",
+     "san": "Qxb3",
+     "text": ""
+    },
+    {
+     "uci": "a2b3",
+     "san": "axb3",
+     "text": "takes the undefended queen on b3 for free"
+    }
+   ],
+   "cost": "a pawn",
+   "mate": false
+  },
+  {
+   "ply": 15,
+   "uci": "e7e5",
+   "san": "e5",
+   "steps": [
+    {
+     "uci": "f1c4",
+     "san": "Bxc4",
+     "text": "takes the undefended pawn on c4 for free"
+    },
+    {
+     "uci": "b2c1",
+     "san": "Qc1+",
+     "text": ""
+    },
+    {
+     "uci": "e1e2",
+     "san": "Ke2",
+     "text": "steps out of check"
+    },
+    {
+     "uci": "g8e7",
+     "san": "Nge7",
+     "text": ""
+    },
+    {
+     "uci": "d5f7",
+     "san": "Qxf7+",
+     "text": "wins the pawn on f7"
+    }
+   ],
+   "cost": "two pawns",
+   "mate": false
+  }
+ ],
+ "london/kid": [],
+ "black-e5/italian": [],
+ "black-e5/ng5": [
+  {
+   "ply": 10,
+   "uci": "d2d4",
+   "san": "d4",
+   "steps": [
+    {
+     "uci": "a5c4",
+     "san": "Nxc4",
+     "text": "takes the undefended bishop on c4 for free"
+    }
+   ],
+   "cost": "a bishop",
+   "mate": false
+  },
+  {
+   "ply": 12,
+   "uci": "d2d4",
+   "san": "d4",
+   "steps": [
+    {
+     "uci": "c6b5",
+     "san": "cxb5",
+     "text": "takes the undefended bishop on b5 for free"
+    },
+    {
+     "uci": "d4e5",
+     "san": "dxe5",
+     "text": ""
+    }
+   ],
+   "cost": "a bishop for a pawn",
+   "mate": false
+  },
+  {
+   "ply": 16,
+   "uci": "e1g1",
+   "san": "O-O",
+   "steps": [
+    {
+     "uci": "h6g5",
+     "san": "hxg5",
+     "text": "takes the undefended knight on g5 for free"
+    }
+   ],
+   "cost": "a knight",
+   "mate": false
+  }
+ ],
+ "black-e5/scholars": [],
+ "black-e5/scotch": [
+  {
+   "ply": 6,
+   "uci": "c2c4",
+   "san": "c4",
+   "steps": [
+    {
+     "uci": "f8c5",
+     "san": "Bc5",
+     "text": "develops the bishop"
+    },
+    {
+     "uci": "b1d2",
+     "san": "Nbd2",
+     "text": ""
+    },
+    {
+     "uci": "d7d6",
+     "san": "d6",
+     "text": "takes space in the center"
+    },
+    {
+     "uci": "d2b3",
+     "san": "Nb3",
+     "text": ""
+    },
+    {
+     "uci": "g8f6",
+     "san": "Nf6",
+     "text": "develops the knight"
+    },
+    {
+     "uci": "f1e2",
+     "san": "Be2",
+     "text": ""
+    },
+    {
+     "uci": "f6e4",
+     "san": "Nxe4",
+     "text": "takes the undefended pawn on e4 for free"
+    }
+   ],
+   "cost": "a pawn",
+   "mate": false
+  },
+  {
+   "ply": 10,
+   "uci": "c1d2",
+   "san": "Bd2",
+   "steps": [
+    {
+     "uci": "c6d4",
+     "san": "Nxd4",
+     "text": "takes the undefended knight on d4 for free"
+    },
+    {
+     "uci": "e4e5",
+     "san": "e5",
+     "text": ""
+    },
+    {
+     "uci": "f6g8",
+     "san": "Ng8",
+     "text": "sets up Bxc3, winning the knight"
+    },
+    {
+     "uci": "d1g4",
+     "san": "Qg4",
+     "text": ""
+    },
+    {
+     "uci": "b4c3",
+     "san": "Bxc3",
+     "text": "sets up Bxd2+, winning the bishop"
+    },
+    {
+     "uci": "g4g7",
+     "san": "Qxg7",
+     "text": ""
+    }
+   ],
+   "cost": "two knights for a pawn",
+   "mate": false
+  },
+  {
+   "ply": 14,
+   "uci": "c1e3",
+   "san": "Be3",
+   "steps": [
+    {
+     "uci": "d5d4",
+     "san": "d4",
+     "text": "forks the knight on c3 and the bishop on e3"
+    },
+    {
+     "uci": "e3d2",
+     "san": "Bd2",
+     "text": ""
+    },
+    {
+     "uci": "d4c3",
+     "san": "dxc3",
+     "text": "captures the knight on c3 with something worth less"
+    },
+    {
+     "uci": "b2c3",
+     "san": "bxc3",
+     "text": ""
+    }
+   ],
+   "cost": "a knight for a pawn",
+   "mate": false
+  }
+ ],
+ "black-e5/ruy": [
+  {
+   "ply": 6,
+   "uci": "e1g1",
+   "san": "O-O",
+   "steps": [
+    {
+     "uci": "a6b5",
+     "san": "axb5",
+     "text": "takes the undefended bishop on b5 for free"
+    }
+   ],
+   "cost": "a bishop",
+   "mate": false
+  },
+  {
+   "ply": 8,
+   "uci": "c2c4",
+   "san": "c4",
+   "steps": [
+    {
+     "uci": "f6e4",
+     "san": "Nxe4",
+     "text": "takes the undefended pawn on e4 for free"
+    },
+    {
+     "uci": "e1g1",
+     "san": "O-O",
+     "text": ""
+    },
+    {
+     "uci": "e4c5",
+     "san": "Nc5",
+     "text": ""
+    },
+    {
+     "uci": "f1e1",
+     "san": "Re1",
+     "text": ""
+    },
+    {
+     "uci": "c5a4",
+     "san": "Nxa4",
+     "text": "takes the bishop on a4, and taking back would cost more"
+    },
+    {
+     "uci": "f3e5",
+     "san": "Nxe5",
+     "text": ""
+    }
+   ],
+   "cost": "a bishop",
+   "mate": false
+  },
+  {
+   "ply": 12,
+   "uci": "b1c3",
+   "san": "Nc3",
+   "steps": [
+    {
+     "uci": "b5a4",
+     "san": "bxa4",
+     "text": "captures the bishop on a4 with something worth less"
+    }
+   ],
+   "cost": "a bishop",
+   "mate": false
+  }
+ ],
+ "black-e5/kings-gambit": [
+  {
+   "ply": 4,
+   "uci": "g1e2",
+   "san": "Ne2",
+   "steps": [
+    {
+     "uci": "d8h4",
+     "san": "Qh4+",
+     "text": "gives check and keeps the initiative"
+    },
+    {
+     "uci": "g2g3",
+     "san": "g3",
+     "text": ""
+    },
+    {
+     "uci": "f4g3",
+     "san": "fxg3",
+     "text": "takes back"
+    }
+   ],
+   "cost": "a pawn",
+   "mate": false
+  },
+  {
+   "ply": 10,
+   "uci": "c1d2",
+   "san": "Bd2",
+   "steps": [
+    {
+     "uci": "g5g4",
+     "san": "g4",
+     "text": "threatens the knight on f3"
+    },
+    {
+     "uci": "b1c3",
+     "san": "Nc3",
+     "text": ""
+    },
+    {
+     "uci": "g4f3",
+     "san": "gxf3",
+     "text": "trades off the knight on f3"
+    },
+    {
+     "uci": "d1f3",
+     "san": "Qxf3",
+     "text": ""
+    }
+   ],
+   "cost": "a knight for a pawn",
+   "mate": false
+  }
+ ],
+ "black-e5/vienna": [
+  {
+   "ply": 6,
+   "uci": "f1b5",
+   "san": "Bb5+",
+   "steps": [
+    {
+     "uci": "c7c6",
+     "san": "c6",
+     "text": "blocks the check"
+    },
+    {
+     "uci": "b5d3",
+     "san": "Bd3",
+     "text": ""
+    },
+    {
+     "uci": "e5f4",
+     "san": "exf4",
+     "text": "takes the undefended pawn on f4 for free"
+    }
+   ],
+   "cost": "a pawn",
+   "mate": false
+  },
+  {
+   "ply": 10,
+   "uci": "f1c4",
+   "san": "Bc4",
+   "steps": [
+    {
+     "uci": "e4c3",
+     "san": "Nxc3",
+     "text": "removes the piece protecting the queen on d1"
+    },
+    {
+     "uci": "d2c3",
+     "san": "dxc3",
+     "text": ""
+    },
+    {
+     "uci": "d5c4",
+     "san": "dxc4",
+     "text": "takes the undefended bishop on c4 for free"
+    },
+    {
+     "uci": "d1d8",
+     "san": "Qxd8+",
+     "text": ""
+    },
+    {
+     "uci": "e7d8",
+     "san": "Bxd8",
+     "text": "takes the undefended queen on d8 for free"
+    }
+   ],
+   "cost": "a bishop",
+   "mate": false
+  }
+ ],
+ "caro-kann/advance": [
+  {
+   "ply": 4,
+   "uci": "f1e2",
+   "san": "Be2",
+   "steps": [
+    {
+     "uci": "d5e4",
+     "san": "dxe4",
+     "text": "takes the undefended pawn on e4 for free"
+    }
+   ],
+   "cost": "a pawn",
+   "mate": false
+  },
+  {
+   "ply": 6,
+   "uci": "d1f3",
+   "san": "Qf3",
+   "steps": [
+    {
+     "uci": "f5c2",
+     "san": "Bxc2",
+     "text": "takes the undefended pawn on c2 for free"
+    },
+    {
+     "uci": "e5e6",
+     "san": "e6",
+     "text": ""
+    },
+    {
+     "uci": "f7e6",
+     "san": "fxe6",
+     "text": "takes the undefended pawn on e6 for free"
+    }
+   ],
+   "cost": "two pawns",
+   "mate": false
+  }
+ ],
+ "caro-kann/classical": [
+  {
+   "ply": 4,
+   "uci": "c1d2",
+   "san": "Bd2",
+   "steps": [
+    {
+     "uci": "d5e4",
+     "san": "dxe4",
+     "text": "takes the undefended pawn on e4 for free"
+    }
+   ],
+   "cost": "a pawn",
+   "mate": false
+  },
+  {
+   "ply": 8,
+   "uci": "d1h5",
+   "san": "Qh5",
+   "steps": [
+    {
+     "uci": "f5e4",
+     "san": "Bxe4",
+     "text": "takes the undefended knight on e4 for free"
+    }
+   ],
+   "cost": "a knight",
+   "mate": false
+  },
+  {
+   "ply": 10,
+   "uci": "f1d3",
+   "san": "Bd3",
+   "steps": [
+    {
+     "uci": "d8d4",
+     "san": "Qxd4",
+     "text": "takes the undefended pawn on d4 for free"
+    }
+   ],
+   "cost": "a pawn",
+   "mate": false
+  }
+ ],
+ "caro-kann/exchange": [
+  {
+   "ply": 8,
+   "uci": "c1g5",
+   "san": "Bg5",
+   "steps": [
+    {
+     "uci": "c6d4",
+     "san": "Nxd4",
+     "text": "takes the undefended pawn on d4 for free"
+    }
+   ],
+   "cost": "a pawn",
+   "mate": false
+  },
+  {
+   "ply": 12,
+   "uci": "h2h3",
+   "san": "h3",
+   "steps": [
+    {
+     "uci": "g4d1",
+     "san": "Bxd1",
+     "text": "captures the queen on d1 with something worth less"
+    },
+    {
+     "uci": "e1d1",
+     "san": "Kxd1",
+     "text": ""
+    }
+   ],
+   "cost": "a queen for a bishop",
+   "mate": false
+  }
+ ],
+ "black-d4/qgd": [
+  {
+   "ply": 12,
+   "uci": "c4d5",
+   "san": "cxd5",
+   "steps": [
+    {
+     "uci": "h6g5",
+     "san": "hxg5",
+     "text": "captures the bishop on g5 with something worth less"
+    },
+    {
+     "uci": "d5e6",
+     "san": "dxe6",
+     "text": ""
+    }
+   ],
+   "cost": "a bishop for two pawns",
+   "mate": false
+  }
+ ],
+ "black-d4/london": [
+  {
+   "ply": 12,
+   "uci": "e3e4",
+   "san": "e4",
+   "steps": [
+    {
+     "uci": "d6f4",
+     "san": "Bxf4",
+     "text": "takes the undefended bishop on f4 for free"
+    }
+   ],
+   "cost": "a bishop",
+   "mate": false
+  }
+ ],
+ "black-d4/english": [
+  {
+   "ply": 8,
+   "uci": "c3d5",
+   "san": "Nxd5",
+   "steps": [
+    {
+     "uci": "e5e4",
+     "san": "e4",
+     "text": "threatens the knight on f3"
+    },
+    {
+     "uci": "f3h4",
+     "san": "Nh4",
+     "text": ""
+    },
+    {
+     "uci": "f6d5",
+     "san": "Nxd5",
+     "text": "trades off the knight on d5"
+    }
+   ],
+   "cost": "a knight for a pawn",
+   "mate": false
+  }
+ ],
+ "black-d4/early-queen": [
+  {
+   "ply": 6,
+   "uci": "d3b5",
+   "san": "Qb5+",
+   "steps": [
+    {
+     "uci": "c8d7",
+     "san": "Bd7",
+     "text": "blocks the check"
+    },
+    {
+     "uci": "b5d3",
+     "san": "Qd3",
+     "text": ""
+    },
+    {
+     "uci": "c5d4",
+     "san": "cxd4",
+     "text": "trades off the pawn on d4"
+    }
+   ],
+   "cost": "a pawn",
+   "mate": false
+  },
+  {
+   "ply": 8,
+   "uci": "c1d2",
+   "san": "Bd2",
+   "steps": [
+    {
+     "uci": "c6b4",
+     "san": "Nb4",
+     "text": "sets up Bxa8, winning the queen"
+    },
+    {
+     "uci": "d3b5",
+     "san": "Qb5+",
+     "text": ""
+    },
+    {
+     "uci": "c8d7",
+     "san": "Bd7",
+     "text": "sets up Bxa8, winning the queen"
+    },
+    {
+     "uci": "b5b7",
+     "san": "Qxb7",
+     "text": ""
+    },
+    {
+     "uci": "d7c6",
+     "san": "Bc6",
+     "text": "traps the queen on b7: it has no safe square"
+    },
+    {
+     "uci": "b7a8",
+     "san": "Qxa8",
+     "text": ""
+    },
+    {
+     "uci": "c6a8",
+     "san": "Bxa8",
+     "text": "takes the undefended queen on a8 for free"
+    }
+   ],
+   "cost": "a queen for a rook and a pawn",
+   "mate": false
+  },
+  {
+   "ply": 12,
+   "uci": "e3e4",
+   "san": "e4",
+   "steps": [
+    {
+     "uci": "c5d4",
+     "san": "cxd4",
+     "text": "sets up dxc3, winning the knight"
+    },
+    {
+     "uci": "e4e5",
+     "san": "e5",
+     "text": ""
+    },
+    {
+     "uci": "d4c3",
+     "san": "dxc3",
+     "text": "takes the knight on c3, and taking back would cost more"
+    },
+    {
+     "uci": "e5f6",
+     "san": "exf6",
+     "text": ""
+    },
+    {
+     "uci": "c3b2",
+     "san": "cxb2",
+     "text": "trades off the pawn on b2"
+    },
+    {
+     "uci": "c1b2",
+     "san": "Bxb2",
+     "text": ""
+    },
+    {
+     "uci": "e7f6",
+     "san": "Bxf6",
+     "text": "wins the pawn on f6"
+    },
+    {
+     "uci": "b2f6",
+     "san": "Bxf6",
+     "text": ""
+    },
+    {
+     "uci": "d8f6",
+     "san": "Qxf6",
+     "text": "takes the undefended bishop on f6 for free"
+    }
+   ],
+   "cost": "two pawns",
+   "mate": false
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 // Shell and router. Each page is a module in views/ that fills the main area.
 import { api, fill, h, sound } from './util.js';
+import { applyFestive } from './festive.js';
 
 const PAGES = [
   ['', 'Today', 'home'],
@@ -9,6 +10,7 @@ const PAGES = [
   ['vision', 'Board vision', 'vision'],
   ['learn', 'Lessons', 'learn'],
   ['openings', 'Openings', 'openings'],
+  ['traps', 'Traps', 'traps'],
   ['endgames', 'Endgames', 'endgames'],
   ['games', 'My games', 'games'],
   ['analysis', 'Analysis', 'analysis'],
@@ -76,7 +78,7 @@ async function route() {
   }
 }
 
-api('settings').then(s => { sound.on = s.sound; applyTheme(s.theme); }).catch(() => {});
+api('settings').then(s => { sound.on = s.sound; applyTheme(s.theme); applyFestive(s.festive); }).catch(() => {});
 addEventListener('hashchange', route);
 route();
 // Load the other pages once things are quiet, so opening them is instant.

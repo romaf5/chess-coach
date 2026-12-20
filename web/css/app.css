@@ -243,16 +243,43 @@ cg-board square.goal { box-shadow: inset 0 0 0 5px var(--brass); background: rgb
 .dots .on { background: var(--accent); }
 .panel details ol { padding-left: 20px; display: grid; gap: 4px; }
 
-/* Openings */
+/* Openings and traps */
+.mini { aspect-ratio: 1; border-radius: 5px; overflow: hidden; background: conic-gradient(var(--sq-light) 25%, var(--sq-dark) 0 50%, var(--sq-light) 0 75%, var(--sq-dark) 0) 0 0 / 25% 25%; }
+.mini piece { will-change: auto; }
+.about { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 18px; align-items: start; }
+.about > div:last-child { display: grid; gap: 10px; }
+.moves:has(> ol:empty) { display: none; }
+.steps { display: flex; gap: 6px; border-bottom: 1px solid var(--line); }
+.steps button { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 6px 6px 0 0; margin-bottom: -1px; padding: 8px 10px; color: var(--muted); }
+.steps button:hover { color: var(--ink); background: var(--accent-soft); }
+.steps [aria-pressed="true"] { color: var(--ink); font-weight: 650; border-bottom-color: var(--accent); }
+.steps .known::after { content: ' ✓'; color: var(--good); font-weight: 700; }
+.story { list-style: none; padding: 0; display: grid; gap: 6px; }
+.story:empty { display: none; }
+.story .reply { padding-left: 16px; color: var(--muted); }
+.damage { font-weight: 650; }
+.facts { display: grid; gap: 2px; }
+.facts dt { font-size: .875rem; font-weight: 650; }
+.facts dd { margin: 0 0 6px; }
+.aside { display: grid; gap: 6px; font-size: .94rem; }
+.aside h2 { font-size: 1rem; }
+.aside ul { padding-left: 18px; display: grid; gap: 4px; }
+.card.trap { grid-template-columns: 116px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px; max-width: none; }
+.card.trap .what { display: grid; gap: 4px; color: inherit; }
+.page-traps .cards { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+.rules ol { padding-left: 20px; display: grid; gap: 4px; }
+.dots .right { background: var(--good); }
+.dots .wrong { background: var(--bad); }
 .course { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
 .course p { max-width: 70ch; }
 .plans { padding-left: 18px; color: var(--muted); display: grid; gap: 2px; }
 .side { font-size: .875rem; font-weight: 650; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--line); background: #f5f7f4; color: #17211f; }
 .side.black { background: #222d2a; color: #f2f5f1; border-color: #222d2a; }
 .linelist { display: grid; grid-template-columns: repeat(auto-fill, minmax(258px, 1fr)); gap: 8px; }
-.linelist a { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 8px; background: var(--bg); color: var(--ink); text-decoration: none; }
+.linelist a { display: grid; gap: 2px; align-content: start; padding: 10px 12px; border-radius: 8px; background: var(--bg); color: var(--ink); text-decoration: none; }
 .linelist a:hover { background: var(--accent-soft); }
-.linelist small { color: var(--muted); white-space: nowrap; }
+.linelist strong { font-weight: 600; }
+.linelist small { color: var(--muted); }
 .linelist .known small { color: var(--good); }
 .linelist .due small { color: var(--brass); font-weight: 650; }
 
@@ -376,9 +403,14 @@ button:active:not(:disabled), .button:active { transform: scale(.96); }
   .beside { grid-column: auto; grid-row: auto; }
   .day .plan { grid-auto-rows: auto; }
   .stage { gap: 14px; }
+  .about, .about > div:last-child { display: block; }
+  .about .mini { float: left; width: 96px; margin: 0 12px 8px 0; }
+  .about p { margin-top: 8px; }
+  .about .plans { clear: both; padding-top: 4px; }
+  .page-traps .cards { grid-template-columns: minmax(0, 1fr); }
   .cg-wrap coords { font-size: 8px; }
   .scan div { grid-template-columns: 120px 1fr; }
   /* On a phone the coach comes right under the buttons, the move list after it. */
   .page-games .moves, .page-games .counts, .page-games .counts + .row { order: 1; }
 }
-@media (prefers-reduced-motion: reduce) { *, ::before { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }

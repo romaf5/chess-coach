@@ -18,12 +18,13 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import book, bot, config, db, endgame, importer, openings, plan, puzzles, trainers
+from . import book, bot, config, db, endgame, importer, openings, plan, puzzles, trainers, traps
 from .content.classics import CLASSICS
 from .content.lessons import LESSONS
 from .engine import pool
-from .explain import CATEGORIES, THEMES, as_if_to_move, describe, explain_mistake, hint, line_san, scan
-from .review import label, parse_pgn, review
+from .explain import CATEGORIES, THEMES, as_if_to_move, describe, hint, line_san, scan
+from .judge import judge
+from .review import parse_pgn, review
 
 
 @asynccontextmanager
@@ -80,7 +81,7 @@ class Moves(BaseModel):
 def home() -> dict[str, Any]:
     return {
         **plan.today_plan(), "streak": db.day_streak(), "rating": round(db.rating()), "settings": db.settings(),
-        "due": {k: len(db.due_cards(k)) for k in ("puzzle", "mistake", "opening")}, "bests": db.bests(),
+        "due": {k: len(db.due_cards(k)) for k in ("puzzle", "mistake", "opening", "punish", "trap")}, "bests": db.bests(),
     }
 
 
@@ -101,6 +102,7 @@ class Settings(BaseModel):
     lichess: str | None = Field(None, max_length=40)
     sound: bool | None = None
     theme: str | None = Field(None, pattern="^(auto|light|dark)$")
+    festive: str | None = Field(None, pattern="^(auto|on|off)$")
     configured: bool | None = None
 
 
@@ -174,13 +176,13 @@ def puzzle_explain(pid: int) -> dict[str, Any]:
 
 
 class Run(BaseModel):
-    mode: str = Field(pattern="^(rush3|rush5|survival|streak|coords|loose|checks|knight)$")
+    mode: str = Field(pattern="^(rush3|rush5|survival|streak|coords|loose|checks|knight|traps)$")
     score: int = Field(ge=0)
 
 
 @app.post("/api/runs")
 def add_run(r: Run) -> dict[str, Any]:
-    db.log("vision" if r.mode in ("coords", "loose", "checks", "knight") else "rush")
+    db.log("trap" if r.mode == "traps" else "vision" if r.mode in ("coords", "loose", "checks", "knight") else "rush")
     return db.add_run(r.mode, r.score)
 
 
@@ -261,28 +263,6 @@ def vision(kind: str) -> dict[str, Any]:
 
 
 # --- Playing with the coach -----------------------------------------------------------
-
-
-async def judge(board: chess.Board) -> dict[str, Any]:
-    """Rate the last move on the board and explain it if it was bad."""
-    before = board.copy()
-    move = before.pop()
-    best, reply = await asyncio.gather(pool.analyse(before, depth=14, seconds=1), pool.analyse(board, depth=14, seconds=1))
-    me = before.turn
-    is_best = move == best[0].pv[0]
-    drop = 0.0 if is_best or board.is_checkmate() else max(0.0, best[0].win(me) - reply[0].win(me))
-    out: dict[str, Any] = {
-        "label": "best" if is_best or board.is_checkmate() else label(drop, False), "drop": round(drop, 1), "san": before.san(move),
-        "cp": max(-1500, min(1500, reply[0].cp)), "mate": reply[0].mate, "win": round(reply[0].win(chess.WHITE), 1),
-        "best": best[0].pv[0].uci(), "best_san": before.san(best[0].pv[0]),
-        "why": "", "better": "",
-    }
-    if drop >= 5:
-        told = explain_mistake(before, move, best[0], reply[0])
-        out.update(why=told["why"], better=told["better"], category=told["category"])
-    else:
-        out["why"] = f"{out['san']} {describe(before, move, best[0].pv if is_best else None).text}."
-    return out
 
 
 @app.post("/api/play/judge")
@@ -516,7 +496,7 @@ def mistake_result(mid: int, r: Outcome) -> dict[str, bool]:
     return {"ok": True}
 
 
-# --- Openings, endgames, lessons, classics --------------------------------------------
+# --- Openings, traps, endgames, lessons, classics --------------------------------------------
 
 
 @app.get("/api/openings")
@@ -524,18 +504,42 @@ def list_openings() -> list[dict[str, Any]]:
     return openings.with_progress()
 
 
-class LineResult(BaseModel):
+class Result(BaseModel):
     ref: str
     ok: bool
+
+
+class LineResult(Result):
+    skill: str = Field("opening", pattern="^(opening|punish)$")  # from memory, or punishing mistakes
 
 
 @app.post("/api/openings/result")
 def opening_result(r: LineResult) -> dict[str, Any]:
     if r.ref not in {l["ref"] for c in openings.courses() for l in c["lines"]}:
         raise KeyError(r.ref)
-    due = db.schedule("opening", r.ref, r.ok)
+    due = db.schedule(r.skill, r.ref, r.ok)
     db.log("opening", r.ok)
     return {"due": db.when(due)}
+
+
+@app.get("/api/traps")
+def list_traps() -> dict[str, Any]:
+    return {"traps": traps.with_progress(), "next": traps.next_trap()["id"], "best": db.bests().get("traps")}
+
+
+@app.get("/api/traps/quiz")
+def trap_quiz() -> list[dict[str, Any]]:
+    return traps.quiz()
+
+
+class TrapResult(Result):
+    quiz: bool = False
+
+
+@app.post("/api/traps/result")
+def trap_result(r: TrapResult) -> dict[str, Any]:
+    due = traps.result(r.ref, r.ok, r.quiz)
+    return {"due": db.when(due) if due else None}
 
 
 @app.get("/api/endgames")

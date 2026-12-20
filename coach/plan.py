@@ -12,7 +12,7 @@ from collections import Counter
 from datetime import date, timedelta
 from typing import Any
 
-from . import db, endgame, openings, puzzles
+from . import db, endgame, openings, puzzles, traps
 from .content.lessons import LESSONS
 from .explain import CATEGORIES, THEMES
 
@@ -31,7 +31,7 @@ def next_opening() -> dict[str, Any]:
     """A due line first, then new lines from a course already started, then the first course."""
     all_courses = openings.with_progress()
     lines = [(c, l) for c in all_courses for l in c["lines"]]
-    due = [x for x in lines if x[1]["due"]]
+    due = [x for x in lines if x[1]["due"] or x[1]["punish"]["due"]]
     if due:
         return due[0][1]
     started = {c["id"] for c, l in lines if l["step"] is not None}
@@ -68,10 +68,9 @@ def today_plan() -> dict[str, Any]:
 
 
 def make_plan(minutes: int) -> dict[str, Any]:
-    weekday = date.today().weekday()
     focus = puzzles.focus_theme()
     due = len(db.due_cards("puzzle")) + len(db.due_cards("mistake"))
-    lesson, drill, line = next_lesson(), next_endgame(), next_opening()
+    lesson, drill, line, trap = next_lesson(), next_endgame(), next_opening(), traps.next_trap()
 
     rated = {"id": "puzzle", "title": "Rated puzzles", "why": "Tactics decide most games at your level.",
              "target": 8 if minutes <= 15 else 10 if minutes <= 30 else 15, "link": "#/puzzles/rated", "minutes": 8}
@@ -85,6 +84,8 @@ def make_plan(minutes: int) -> dict[str, Any]:
            "target": 1, "link": f"#/endgames/{drill['id']}", "minutes": 4}
     opening = {"id": "opening", "title": f"Opening: {line['name']}", "why": "A few solid moves you understand, not theory.",
                "target": 1, "link": f"#/openings/{line['ref']}", "minutes": 4}
+    snare = {"id": "trap", "title": f"Opening trap: {trap['name']}", "why": "Learn not to fall for it, then how to set it.",
+             "target": 2, "link": f"#/traps/{trap['id']}", "minutes": 4}
     vision = {"id": "vision", "title": "Board vision", "why": "See loose pieces and checks without searching.",
               "target": 1, "link": "#/vision", "minutes": 3}
     game = {"id": "game", "title": "One coached game", "why": "Use what you trained. The coach stops you before big mistakes.",
@@ -92,7 +93,8 @@ def make_plan(minutes: int) -> dict[str, Any]:
     learn = lesson and {"id": "lesson", "title": f"Lesson: {lesson['name']}", "why": lesson["why"],
                         "target": 1, "link": f"#/learn/{lesson['id']}", "minutes": 5}
 
-    side = [end, opening] if weekday % 2 else [opening, end]
+    turn = date.today().toordinal() % 3  # a different one of these leads each day
+    side = ([opening, end, snare] * 2)[turn : turn + 3]
     tasks: list[Any] = [learn, rated]
     if due:
         tasks.append(review)

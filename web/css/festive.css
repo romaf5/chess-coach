@@ -1,0 +1,103 @@
+/* The winter look, from 1 December to 14 January: frost, fir and warm windows. Everything here needs [data-festive]. */
+.snow, .garland { display: none; }
+
+:root[data-festive] {
+  --bg: #e9eff7; --surface: #fff; --sunken: #dce5f0; --ink: #15213c; --muted: #51607c; --line: #cfdae8;
+  --accent: #14634a; --accent-ink: #fff; --accent-soft: #d3e9df; --brass: #8a5a08; --brass-soft: #f8e9c6;
+  --sq-light: #edf3fa; --sq-dark: #7f9fc4; --heat1: #f3dba2; --heat2: #e6b54e; --heat3: #c98a1b; --heat4: #96610a;
+  --coord: #263d62; --snow-far: url(/festive/snow-far-light.svg); --snow-mid: url(/festive/snow-mid-light.svg); --snow-near: url(/festive/snow-near-light.svg);
+}
+:root[data-festive][data-theme="dark"] {
+  --bg: #0c1426; --surface: #15203a; --sunken: #080f1e; --ink: #e8eefa; --muted: #a3b2cd; --line: #283858;
+  --accent: #f2c14e; --accent-ink: #2a1c02; --accent-soft: #28385f; --brass: #f0b27a; --brass-soft: #3a2a1c;
+  --good: #74d39a; --good-soft: #14362c; --bad: #f58d86; --bad-soft: #452230; --warn: #f2c14e; --warn-soft: #3a2f16;
+  --sq-light: #cfdcee; --sq-dark: #5f80ab; --heat1: #3d3a33; --heat2: #7a6331; --heat3: #b98f3a; --heat4: #ffd368;
+  --coord: #1c3152; --snow-far: url(/festive/snow-far.svg); --snow-mid: url(/festive/snow-mid.svg); --snow-near: url(/festive/snow-near.svg);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-festive]:not([data-theme="light"]) {
+    --bg: #0c1426; --surface: #15203a; --sunken: #080f1e; --ink: #e8eefa; --muted: #a3b2cd; --line: #283858;
+    --accent: #f2c14e; --accent-ink: #2a1c02; --accent-soft: #28385f; --brass: #f0b27a; --brass-soft: #3a2a1c;
+    --good: #74d39a; --good-soft: #14362c; --bad: #f58d86; --bad-soft: #452230; --warn: #f2c14e; --warn-soft: #3a2f16;
+    --sq-light: #cfdcee; --sq-dark: #5f80ab; --heat1: #3d3a33; --heat2: #7a6331; --heat3: #b98f3a; --heat4: #ffd368;
+    --coord: #1c3152; --snow-far: url(/festive/snow-far.svg); --snow-mid: url(/festive/snow-mid.svg); --snow-near: url(/festive/snow-near.svg);
+  }
+}
+[data-festive] .cg-wrap coords coord { color: var(--coord); }
+
+/* Snow falls behind the page, never over the board. Each layer moves by exactly one tile, so it never jumps. */
+[data-festive] .snow { display: block; position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.snow i, .snowfall i { position: absolute; inset: calc(-1 * var(--tile)) 0 0 calc(-1 * var(--tile)); background: var(--flakes) 0 0 / var(--tile) var(--tile); animation: snowing var(--fall) linear infinite; will-change: transform; }
+/* Faint, because some text has no card behind it and a bright dot there reads as a full stop. */
+.snow i { opacity: .38; }
+.snow i:nth-child(1), .snowfall i:nth-child(1) { --tile: 220px; --fall: 26s; --flakes: var(--snow-far); }
+.snow i:nth-child(2) { --tile: 320px; --fall: 24s; --flakes: var(--snow-mid); }
+.snow i:nth-child(3), .snowfall i:nth-child(2) { --tile: 460px; --fall: 27s; --flakes: var(--snow-near); }
+@keyframes snowing { to { transform: translate(var(--tile), var(--tile)); } }
+
+/* A string of lights along the top. Two sets of bulbs take turns. */
+body { position: relative; }
+[data-festive] .garland { display: block; position: absolute; grid-column: 2; inset: 0 0 auto; height: 34px; z-index: 2; pointer-events: none; background: url(/festive/garland.svg) 0 0 / 300px 34px; }
+.garland::before, .garland::after { content: ''; position: absolute; inset: 0; background: url(/festive/lights-a.svg) 0 0 / 300px 34px; animation: twinkle 3.6s ease-in-out infinite; }
+.garland::after { background-image: url(/festive/lights-b.svg); animation-delay: -1.8s; }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .12; } }
+[data-festive] .page { padding-top: 46px; }
+[data-festive] .stage { --board: min(100vh - 86px, 1100px); }
+[data-festive] .page-games .stage { --board: min(100vh - 160px, 1100px); }
+
+/* Both kings dress for the season */
+[data-festive] .cg-wrap piece.king::after, [data-festive] #nav .brand::before { content: ''; position: absolute; background: url(/festive/hat.svg) center / 100% 100%; pointer-events: none; }
+[data-festive] .cg-wrap piece.king::after { inset: -5% 0 5%; }
+[data-festive] #nav .brand::before { width: 34px; height: 34px; left: 1px; top: -2px; transform: rotate(-16deg) scaleX(-1); }
+
+/* A candy cane for the plan */
+[data-festive] .page-home > .meter { height: 12px; border-radius: 6px; }
+[data-festive] .page-home > .meter i { border-radius: 6px; background: repeating-linear-gradient(115deg, #cf2a3c 0 12px, #fff 12px 22px); box-shadow: inset 0 0 0 1px rgb(120 20 35 / .35); }
+
+/* The village on the Today page. It is always night there. */
+.village-head { --accent: #f2c14e; --accent-ink: #2a1c02; --snow-far: url(/festive/snow-far.svg); --snow-near: url(/festive/snow-near.svg); position: relative; overflow: hidden; border-radius: 14px; min-height: 264px; padding: 28px 32px; color: #f3f6fd; background: linear-gradient(#0b1530, #1c2f5c 62%, #3c4f82); align-items: flex-start; }
+.village-head > div:not(.sky, .snowfall) { position: relative; max-width: min(440px, 46%); display: grid; gap: 10px; flex: 1 1 100%; pointer-events: none; }
+.village-head h1 { font-size: clamp(2rem, 3.4vw, 2.9rem); font-variant-numeric: tabular-nums; }
+.village-head p { color: #d3def3; }
+.village-head .primary { pointer-events: auto; justify-self: start; margin-top: 8px; }
+.sky, .snowfall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.snowfall { mask: linear-gradient(100deg, rgb(0 0 0 / .16) 34%, #000 52%); -webkit-mask: linear-gradient(100deg, rgb(0 0 0 / .16) 34%, #000 52%); }
+.sky { background: radial-gradient(circle at 61% 52%, #cfe0ff 0 1px, transparent 1.6px), radial-gradient(circle at 57% 24%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 67% 14%, #ffe9b8 0 1.4px, transparent 2px), radial-gradient(circle at 76% 40%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 96% 18%, #cfe0ff 0 1.2px, transparent 1.8px); }
+.village { position: absolute; right: 0; bottom: 0; overflow: visible; }
+.village .moon { fill: #fdf3d3; }
+.village .far { fill: #7488b8; } .village .near { fill: #eef4fd; } .village .pines { fill: #33497d; }
+.village .stone { fill: #5b6b96; } .village .shade { fill: #46557f; } .village .snow { display: block; position: static; fill: #fff; }
+.village .window { fill: #ffd368; animation: candle 5s ease-in-out infinite; }
+.village .w1 { animation-delay: -1.7s; } .village .w2 { animation-delay: -3.1s; }
+.village .door { fill: #5a3424; } .village .wreath { fill: none; stroke: #4fae78; stroke-width: 2.4; }
+.village .deer { fill: #8a5a3a; stroke: #3b2316; stroke-width: 1.3; stroke-linejoin: round; } .village .antler { fill: none; stroke: #d9b88c; stroke-width: 1.7; stroke-linecap: round; }
+.village .nose { fill: #ff4a4f; } .village .scarf { fill: #cf2a3c; } .village .hat { fill: #1f7a57; }
+.village .ball { fill: #fff; stroke: #a9bbd8; stroke-width: 1; }
+.tree .trunk { fill: #5a3424; } .tree .fir { fill: #17664c; stroke: #0d4534; stroke-width: 1; } .tree .frost { fill: #dcebf7; opacity: .5; }
+.tree .lamp { fill: #ffe39a; animation: twinkle 2.6s ease-in-out infinite; } .tree .l1 { animation-delay: -.9s; } .tree .l2 { animation-delay: -1.7s; }
+.tree .ball { fill: #0f4232; stroke: #7fa596; stroke-width: 1.2; } .tree .hook { stroke: #b9c7dc; stroke-width: 1.2; } .tree .shine, .tree .glow { opacity: 0; }
+.tree .lit .ball { stroke: none; } .tree .b0 { color: #ff5a5f; } .tree .b1 { color: #ffc94d; } .tree .b2 { color: #7cc4ff; }
+.tree .lit .ball { fill: currentColor; } .tree .lit .glow { opacity: .8; } .tree .lit .shine { fill: #fff; opacity: .85; }
+.enter .tree .lit { animation: light .5s backwards; }
+.tree .star path { fill: #8d95a8; } .tree.full .star path { fill: #ffdf86; } .tree.full .star .glow { opacity: 1; animation: candle 2.4s ease-in-out infinite; }
+.tree.ring .lit, .tree.ring .star { animation: jingle 1.08s ease-in-out 4; transform-box: fill-box; transform-origin: top; }
+.bells { position: absolute; right: 56px; bottom: 18px; width: 176px; height: 216px; opacity: 0; z-index: 1; }
+.bells:focus-visible { opacity: 1; background: none; border-color: transparent; }
+@keyframes candle { 50% { opacity: .62; } }
+@keyframes light { from { opacity: .15; } 60% { opacity: 1; filter: brightness(1.8); } }
+@keyframes jingle { 25% { transform: rotate(7deg); } 75% { transform: rotate(-7deg); } }
+
+.confetti.spark { width: 13px; height: 13px; border-radius: 0; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+
+@media (min-width: 2200px) { .village-head { min-height: 320px; } .village { height: 312px; width: 1498px; } .bells { width: 220px; height: 270px; right: 70px; } }
+@media (max-width: 860px) {
+  [data-festive] .garland { grid-column: 1; grid-row: 2; }
+  [data-festive] .page { padding-top: 40px; }
+  .village-head { min-height: 412px; padding: 20px; align-content: flex-start; }
+  .village-head > div:not(.sky, .snowfall) { max-width: none; }
+  .village-head .primary { justify-self: stretch; }
+  .sky { background: none; }
+  .snowfall { mask: linear-gradient(rgb(0 0 0 / .14) 34%, #000 50%); -webkit-mask: linear-gradient(rgb(0 0 0 / .14) 34%, #000 50%); }
+  .village { height: 215px; width: 1032px; right: -8px; }
+  .bells { right: 34px; bottom: 14px; width: 156px; height: 190px; }
+}

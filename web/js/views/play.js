@@ -1,5 +1,6 @@
 import { api, h, fill, coach, badge, cap, other, clockText, toast, wait, LABELS, keys, celebrate } from '../util.js';
 import { Board, stage, START } from '../board.js';
+import { punish } from '../drill.js';
 
 const BOTS = [[400, 'Just learned the rules. Hangs pieces often.'], [600, 'Attacks, but forgets to look back.'], [800, 'Develops well and misses simple tactics.'],
   [1000, 'A solid club beginner. Punishes free pieces.'], [1200, 'Sees most short tactics.'], [1400, 'Makes few obvious mistakes.'], [1600, 'You will need a plan.'], [1800, 'Strong. Every slip costs.'], [2000, 'Very strong.']];
@@ -95,8 +96,11 @@ export default async function play(root, _parts, query) {
 
   function warn(v, ply, reply) {
     board.glyph(board.ucis.at(-1).slice(2, 4), v.label, LABELS[v.label][1]);
-    coach(say, v.label === 'blunder' ? `Stop: ${v.san} is a blunder` : `Careful with ${v.san}`, v.why, 'bad', h('div.row',
-      h('button.primary', { onclick: () => { board.undo(); notes.length = ply; drawMoves(); board.allow(color); coach(say, 'Try again', 'Check your opponent\'s checks and captures before you move.'); } }, 'Take it back'),
+    const id = pending, row = h('div.row');
+    const back = () => { notes.length = ply; drawMoves(); tools(); board.allow(color); coach(say, 'Try again', 'Check your opponent\'s checks and captures before you move.'); };
+    coach(say, v.label === 'blunder' ? `Stop: ${v.san} is a blunder` : `Careful with ${v.san}`, v.why, 'bad', fill(row,
+      h('button.primary', { onclick: () => { board.undo(); back(); } }, 'Take it back'),
+      v.punishment && h('button', { onclick: () => punish(board, say, buttons, v, { live: () => live && id === pending, retry: before => { board.show(start, before); back(); }, retryText: 'Take it back' }) }, 'Show me'),
       h('button', { onclick: () => { coach(say, 'Better was', v.better); botMove(reply); } }, 'Play it anyway')));
   }
 
