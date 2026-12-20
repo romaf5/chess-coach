@@ -1,0 +1,62 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  # Puzzles and endgame tables are the same on every system, so one job downloads them.
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        id: cache
+        with:
+          path: data
+          key: data-1 # raise this after changing which puzzles or tables are used
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          pip install -q -r requirements.txt
+          mkdir -p data
+          python3 -c "from coach import setup_data as s; s.setup_openings(); s.setup_tablebases(); s.setup_puzzles()"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: data
+          path: data
+          retention-days: 1
+
+  test:
+    needs: data
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, python: "3.14" } # Apple chip
+          - { os: macos-15-intel, python: "3.12" }
+          - { os: ubuntu-latest, python: "3.13" }
+          - { os: ubuntu-24.04-arm, python: "3.12" }
+          - { os: ubuntu-22.04, python: "3.10" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: data
+          path: data
+      - name: Install and start the app
+        run: |
+          ulimit -n 256 # what a Mac allows by default
+          ./run.sh --host 0.0.0.0 &
+          for i in $(seq 300); do curl -s localhost:8000 | grep -q "<title>Chess Coach" && break; sleep 1; done
+          curl -sf localhost:8000/api/home > /dev/null
+          kill $!
+      - run: .venv/bin/python -m pytest -q

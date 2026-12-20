@@ -19,7 +19,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 [[ "$app_port" =~ ^[0-9]+$ ]] || { echo "--port needs a number, such as --port 9000"; exit 1; }
-command -v powershell.exe > /dev/null || { echo "This is for Windows with WSL. On Linux, start the app with: ./run.sh --host 0.0.0.0"; exit 1; }
+command -v powershell.exe > /dev/null || { echo "This is for Windows with WSL. On a Mac or Linux, start the app with ./run.sh --host 0.0.0.0 and it prints the address for your phone."; exit 1; }
 
 # Remembers a network this script marked as private, so --off can put it back.
 marked="$(cd "$(dirname "$0")/.." && pwd)/data/phone-network"

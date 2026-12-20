@@ -14,6 +14,7 @@ import io
 import platform
 import shutil
 import sqlite3
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -27,15 +28,21 @@ import zstandard
 from . import config
 
 SF = "https://github.com/official-stockfish/Stockfish/releases/download/sf_19/"
+MAC = (  # one file for both Apple and Intel chips
+    "stockfish-macos-universal.tar.gz",
+    "a1f0e3bcc5a6927a11fe6fc8e54a779754645f3c2bae2cf13420fd1957adaa77",
+)
 ENGINES = {
-    "x86_64": (
+    ("linux", "x86_64"): (
         "stockfish-linux-x86-64-universal.tar.gz",
         "9defc0d4e55d49c65a6d042f3e571a39fcea499ade6dbe741b53b8c65e03611f",
     ),
-    "aarch64": (
+    ("linux", "aarch64"): (
         "stockfish-linux-arm64-universal.tar.gz",
         "fe26cfd1d9db4c8af3d21e24d9ff34cacb31c1f940085a7583da11796f2bac01",
     ),
+    ("darwin", "arm64"): MAC,
+    ("darwin", "x86_64"): MAC,
 }
 
 NPM = "https://registry.npmjs.org/"
@@ -119,39 +126,51 @@ def digest(path: Path, algo: str) -> "hashlib._Hash":
     return h
 
 
-def find_engine() -> str | None:
-    """Our own copy first, then whatever is on PATH."""
+def own_engine() -> str | None:
     for p in sorted(config.ENGINE_DIR.glob("stockfish*")):
         if p.is_file() and p.stat().st_mode & 0o111:
             return str(p)
-    return shutil.which("stockfish")
+    return None
+
+
+def find_engine() -> str | None:
+    """Our own copy first, then whatever is on PATH."""
+    return own_engine() or shutil.which("stockfish")
 
 
 def setup_engine() -> None:
-    if find_engine():
+    if own_engine():
         return print("engine: already installed")
-    machine = platform.machine().lower()
-    if sys.platform != "linux" or machine not in ENGINES:
-        sys.exit("Install Stockfish yourself (e.g. `brew install stockfish`) and re-run.")
-    name, sha = ENGINES[machine]
-    with tempfile.TemporaryDirectory() as tmp:
+    build = ENGINES.get((sys.platform, platform.machine().lower()))
+    if not build:
+        if shutil.which("stockfish"):
+            return print("engine: using the Stockfish that is already on this computer")
+        sys.exit("There is no ready-made Stockfish for this computer. Install the stockfish package and re-run.")
+    name, sha = build
+    config.ENGINE_DIR.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=config.SHARED) as tmp:
         archive = Path(tmp) / name
         fetch(SF + name, archive, "Stockfish 19")
         if digest(archive, "sha256").hexdigest() != sha:
             sys.exit("Stockfish download failed its checksum; nothing was installed.")
+        binary = Path(tmp) / "stockfish"
         with tarfile.open(archive) as tar:
-            tar.extractall(tmp, filter="data")
-        binaries = [
-            p
-            for p in Path(tmp).rglob("stockfish*")
-            if p.is_file() and p != archive and p.open("rb").read(4) == b"\x7fELF"
-        ]
-        if not binaries:
-            sys.exit("No Stockfish binary found in the archive.")
-        config.ENGINE_DIR.mkdir(parents=True, exist_ok=True)
-        dest = config.ENGINE_DIR / "stockfish"
-        shutil.copy(max(binaries, key=lambda p: p.stat().st_size), dest)
-        dest.chmod(0o755)
+            member = max(
+                (m for m in tar if m.isfile() and Path(m.name).name.startswith("stockfish-")),
+                key=lambda m: m.size,
+            )
+            source = tar.extractfile(member)
+            assert source is not None
+            with source, binary.open("wb") as out:
+                shutil.copyfileobj(source, out)
+        binary.chmod(0o755)
+        try:
+            reply = subprocess.run([binary], input="uci\nquit\n", capture_output=True, text=True, timeout=60).stdout
+        except (OSError, subprocess.TimeoutExpired) as e:
+            reply = repr(e)
+        if "uciok" not in reply:
+            sys.exit("Stockfish was downloaded but does not run on this computer; nothing was installed.")
+        binary.rename(config.ENGINE_DIR / "stockfish")
     print("engine: installed")
 
 

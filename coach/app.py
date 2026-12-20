@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import platform
+import socket
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -609,6 +611,18 @@ def index() -> FileResponse:
 app.mount("/", StaticFiles(directory=config.WEB), name="web")
 
 
+def phone_address(port: int) -> str:
+    """Where a phone on the same Wi-Fi finds this computer."""
+    if "microsoft" in platform.release().lower():
+        return "Windows keeps WSL behind its own address, so run tools/phone.sh"
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("192.0.2.1", 9))  # sends nothing, only picks the network this computer uses
+        except OSError:
+            return "this computer is not connected to a network"
+        return f"http://{s.getsockname()[0]}:{port}"
+
+
 def main() -> None:
     import uvicorn
 
@@ -616,7 +630,10 @@ def main() -> None:
     args.add_argument("--port", type=int, default=8000)
     args.add_argument("--host", default="127.0.0.1", help="use 0.0.0.0 to reach it from your phone")
     a = args.parse_args()
-    print(f"\n  Chess Coach is ready: http://localhost:{a.port}\n", flush=True)
+    print(f"\n  Chess Coach is ready: http://localhost:{a.port}")
+    if a.host == "0.0.0.0":
+        print(f"  On your phone: {phone_address(a.port)}")
+    print(flush=True)
     uvicorn.run(app, host=a.host, port=a.port, log_level="warning")
 
 
