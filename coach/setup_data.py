@@ -104,7 +104,7 @@ def _fetch(url: str, dest: Path, label: str) -> None:
             for chunk in r.iter_bytes(1 << 20):
                 f.write(chunk)
                 done += len(chunk)
-                pct = done * 100 // total if total else 0
+                pct = r.num_bytes_downloaded * 100 // total if total else 0  # the file may arrive compressed
                 if pct // 10 != shown // 10:
                     shown = pct
                     print(f"  {label}: {done >> 20} MB {f'({pct}%)' if total else ''}", flush=True)

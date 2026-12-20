@@ -249,8 +249,8 @@ cg-board square.goal { box-shadow: inset 0 0 0 5px var(--brass); background: rgb
 .about { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 18px; align-items: start; }
 .about > div:last-child { display: grid; gap: 10px; }
 .moves:has(> ol:empty) { display: none; }
-.steps { display: flex; gap: 6px; border-bottom: 1px solid var(--line); }
-.steps button { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 6px 6px 0 0; margin-bottom: -1px; padding: 8px 10px; color: var(--muted); }
+.steps { display: flex; gap: 2px; border-bottom: 1px solid var(--line); }
+.steps button { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 6px 6px 0 0; margin-bottom: -1px; padding: 8px 9px; color: var(--muted); font-size: .95rem; white-space: nowrap; }
 .steps button:hover { color: var(--ink); background: var(--accent-soft); }
 .steps [aria-pressed="true"] { color: var(--ink); font-weight: 650; border-bottom-color: var(--accent); }
 .steps .known::after { content: ' ✓'; color: var(--good); font-weight: 700; }

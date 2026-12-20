@@ -64,7 +64,7 @@ body { position: relative; }
 .snowfall { mask: linear-gradient(100deg, rgb(0 0 0 / .16) 34%, #000 52%); -webkit-mask: linear-gradient(100deg, rgb(0 0 0 / .16) 34%, #000 52%); }
 .sky { background: radial-gradient(circle at 61% 52%, #cfe0ff 0 1px, transparent 1.6px), radial-gradient(circle at 57% 24%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 67% 14%, #ffe9b8 0 1.4px, transparent 2px), radial-gradient(circle at 76% 40%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 96% 18%, #cfe0ff 0 1.2px, transparent 1.8px); }
 .village { position: absolute; right: 0; bottom: 0; overflow: visible; }
-.village .moon { fill: #fdf3d3; }
+.village .moon circle:last-child { fill: #fdf3d3; }
 .village .far { fill: #7488b8; } .village .near { fill: #eef4fd; } .village .pines { fill: #33497d; }
 .village .stone { fill: #5b6b96; } .village .shade { fill: #46557f; } .village .snow { display: block; position: static; fill: #fff; }
 .village .window { fill: #ffd368; animation: candle 5s ease-in-out infinite; }
@@ -97,6 +97,7 @@ body { position: relative; }
   .village-head > div:not(.sky, .snowfall) { max-width: none; }
   .village-head .primary { justify-self: stretch; }
   .sky { background: none; }
+  .village .moon { display: none; }
   .snowfall { mask: linear-gradient(rgb(0 0 0 / .14) 34%, #000 50%); -webkit-mask: linear-gradient(rgb(0 0 0 / .14) 34%, #000 50%); }
   .village { height: 215px; width: 1032px; right: -8px; }
   .bells { right: 34px; bottom: 14px; width: 156px; height: 190px; }

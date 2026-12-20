@@ -41,7 +41,7 @@ const BAUBLES = [[-17, 122], [19, 126], [-36, 163], [2, 158], [38, 166], [-20, 2
 
 const STAGE = `<svg class="village" viewBox="0 0 1200 250" width="1200" height="250" aria-hidden="true">
   <defs>${['#ff5a5f', '#ffc94d', '#7cc4ff', '#ffd368', '#fdf3d3'].map((c, i) => `<radialGradient id="glow${i}"><stop stop-color="${c}" stop-opacity=".75"/><stop offset=".45" stop-color="${c}" stop-opacity=".28"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}</defs>
-  <circle cx="560" cy="52" r="74" fill="url(#glow4)" opacity=".55"/><circle class="moon" cx="560" cy="52" r="22"/>
+  <g class="moon"><circle cx="944" cy="48" r="70" fill="url(#glow4)" opacity=".5"/><circle cx="944" cy="48" r="20"/></g>
   <path class="far" d="M-2600 250V206C-1800 150-1100 214-500 182C-200 166 0 196 220 178C420 160 560 196 740 172C900 152 1040 190 1200 168V250z"/>
   <g class="pines"><path d="M430 196l11-34 11 34zM452 198l9-28 9 28zM318 192l10-31 10 31zM640 190l9-27 9 27zM610 194l12-38 12 38zM150 194l9-28 9 28zM172 194l12-37 12 37z"/></g>
   ${tower(742, 216, .82, [[-9, -34], [9, -34], [0, -50]])}${tower(836, 222, 1.12, [[-10, -34], [10, -34], [0, -47]])}

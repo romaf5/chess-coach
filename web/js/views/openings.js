@@ -29,7 +29,7 @@ async function line(root, courses, course, l, wanted) {
   let i = 0, mode = '', errors = 0, tries = 0, run = 0, spot = 0;
   const live = id => () => id === run;
 
-  const steps = tabs([['learn', 'Learn'], ['memory', 'From memory'], l.mistakes.length > 0 && ['punish', `Punish ${plural(l.mistakes.length, 'mistake')}`]].filter(Boolean), start);
+  const steps = tabs([['learn', 'Learn'], ['memory', 'From memory'], l.mistakes.length > 0 && ['punish', 'Their mistakes']].filter(Boolean), start);
   if (l.step) steps.known('memory');
   if (l.punish.step) steps.known('punish');
 
