@@ -253,7 +253,7 @@ COURSES = [
                 "id": "early-queen",
                 "name": "Against an early queen (2.Qd3)",
                 "kind": "punish",
-                "moves": "d4 d5 Qd3 {The queen has no business here yet.} Nf6 {Develop. Do not hunt the queen with pawns.} Nc3 c5 {Strike the center at once: the queen on d3 is in the way of White's own bishop.} Nf3 Nc6 {More pressure on d4.} e3 e6 {Opens the bishop.} Be2 Be7 O-O O-O {Comfortable. White's queen will have to move again.}",
+                "moves": "d4 d5 Qd3 {The queen has no business here yet.} Nf6 {Develop. Do not hunt the queen with pawns.} Nc3 c5 {Strike the center at once: the queen on d3 is in the way of White's own bishop.} Nf3 cxd4 {Take on d4 now, before White can hold it with e3.} Nxd4 e5 {Chases the knight and takes the whole center.} Nb3 Nc6 e3 Be6 Be2 Be7 O-O O-O {Comfortable: Black has the center and White's queen is still in the way.}",
             },
         ],
     },

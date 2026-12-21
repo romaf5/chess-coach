@@ -876,125 +876,75 @@
  ],
  "black-d4/early-queen": [
   {
-   "ply": 6,
-   "uci": "d3b5",
-   "san": "Qb5+",
+   "ply": 8,
+   "uci": "e2e3",
+   "san": "e3",
    "steps": [
     {
-     "uci": "c8d7",
-     "san": "Bd7",
-     "text": "blocks the check"
+     "uci": "d4c3",
+     "san": "dxc3",
+     "text": "captures the knight on c3 with something worth less"
     },
     {
-     "uci": "b5d3",
-     "san": "Qd3",
+     "uci": "d3c3",
+     "san": "Qxc3",
      "text": ""
-    },
-    {
-     "uci": "c5d4",
-     "san": "cxd4",
-     "text": "trades off the pawn on d4"
     }
    ],
-   "cost": "a pawn",
+   "cost": "a knight for a pawn",
    "mate": false
   },
   {
-   "ply": 8,
+   "ply": 10,
+   "uci": "d3g3",
+   "san": "Qg3",
+   "steps": [
+    {
+     "uci": "e5d4",
+     "san": "exd4",
+     "text": "takes the undefended knight on d4 for free"
+    }
+   ],
+   "cost": "a knight",
+   "mate": false
+  },
+  {
+   "ply": 12,
    "uci": "c1d2",
    "san": "Bd2",
    "steps": [
     {
      "uci": "c6b4",
      "san": "Nb4",
-     "text": "sets up Bxa8, winning the queen"
+     "text": "sets up Nxa1, winning the rook"
     },
     {
-     "uci": "d3b5",
-     "san": "Qb5+",
+     "uci": "d3g3",
+     "san": "Qg3",
      "text": ""
     },
     {
-     "uci": "c8d7",
-     "san": "Bd7",
-     "text": "sets up Bxa8, winning the queen"
+     "uci": "b4c2",
+     "san": "Nxc2+",
+     "text": "takes the undefended pawn on c2 for free and forks the king on e1 and the rook on a1"
     },
     {
-     "uci": "b5b7",
-     "san": "Qxb7",
+     "uci": "e1d1",
+     "san": "Kd1",
      "text": ""
     },
     {
-     "uci": "d7c6",
-     "san": "Bc6",
-     "text": "traps the queen on b7: it has no safe square"
+     "uci": "c2a1",
+     "san": "Nxa1",
+     "text": "takes the rook on a1, and taking back would cost more"
     },
     {
-     "uci": "b7a8",
-     "san": "Qxa8",
+     "uci": "g3e5",
+     "san": "Qxe5+",
      "text": ""
-    },
-    {
-     "uci": "c6a8",
-     "san": "Bxa8",
-     "text": "takes the undefended queen on a8 for free"
     }
    ],
-   "cost": "a queen for a rook and a pawn",
-   "mate": false
-  },
-  {
-   "ply": 12,
-   "uci": "e3e4",
-   "san": "e4",
-   "steps": [
-    {
-     "uci": "c5d4",
-     "san": "cxd4",
-     "text": "sets up dxc3, winning the knight"
-    },
-    {
-     "uci": "e4e5",
-     "san": "e5",
-     "text": ""
-    },
-    {
-     "uci": "d4c3",
-     "san": "dxc3",
-     "text": "takes the knight on c3, and taking back would cost more"
-    },
-    {
-     "uci": "e5f6",
-     "san": "exf6",
-     "text": ""
-    },
-    {
-     "uci": "c3b2",
-     "san": "cxb2",
-     "text": "trades off the pawn on b2"
-    },
-    {
-     "uci": "c1b2",
-     "san": "Bxb2",
-     "text": ""
-    },
-    {
-     "uci": "e7f6",
-     "san": "Bxf6",
-     "text": "wins the pawn on f6"
-    },
-    {
-     "uci": "b2f6",
-     "san": "Bxf6",
-     "text": ""
-    },
-    {
-     "uci": "d8f6",
-     "san": "Qxf6",
-     "text": "takes the undefended bishop on f6 for free"
-    }
-   ],
-   "cost": "two pawns",
+   "cost": "a rook",
    "mate": false
   }
  ]
