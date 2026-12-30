@@ -9,14 +9,6 @@ const side = c => (c === 'w' ? 'white' : 'black');
 const toMove = uci => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
 const ends = uci => (uci ? [uci.slice(0, 2), uci.slice(2, 4)] : null);
 const PIECES = { q: 'queen', r: 'rook', b: 'bishop', n: 'knight' };
-// Extra arrow colours. `rim` goes under another arrow, so it stands out on light and dark squares.
-const BRUSHES = {
-  orange: { key: 'or', color: '#ff8a00', opacity: 1, lineWidth: 11 },
-  violet: { key: 'vi', color: '#5b2bd6', opacity: 1, lineWidth: 11 },
-  safe: { key: 'sa', color: '#1a7a43', opacity: 1, lineWidth: 11 },
-  blunder: { key: 'bl', color: '#c62a20', opacity: 1, lineWidth: 11 },
-  rim: { key: 'rim', color: '#fff', opacity: 1, lineWidth: 16 },
-};
 
 export class Board {
   constructor({ orientation = 'white', onMove, evalBar = false, coordinates = true } = {}) {
@@ -32,7 +24,7 @@ export class Board {
       orientation, coordinates, animation: { enabled: !still.matches, duration: 200 },
       premovable: { enabled: false },
       movable: { free: false, color: undefined, events: { after: (a, b) => this.#dropped(a, b) } },
-      drawable: { enabled: true, defaultSnapToValidMove: true, brushes: BRUSHES },
+      drawable: { enabled: true, defaultSnapToValidMove: true },
     });
     this.#turned();
     this.inner.addEventListener('pointerdown', e => this.onSquare && e.button === 0 && this.onSquare(this.squareAt(e)));

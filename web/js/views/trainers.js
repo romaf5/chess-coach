@@ -19,12 +19,9 @@ export default async function trainers(root, [kind, arg]) {
 async function blunder(root) {
   const board = new Board(), say = h('div.coach'), choices = h('div.choices2'), after = h('div'), tally = h('p.muted.small');
   let d, done = false, right = 0, total = 0, run = 0, ahead = null;
-  const COLORS = ['orange', 'violet'];
-  // Each move as an arrow on a white rim. `brushes` gives each option's colour; null leaves it out.
-  const draw = brushes => {
-    const shown = d.options.map((o, i) => [o, brushes[i]]).filter(([, b]) => b);
-    board.arrows([...shown.map(([o]) => [o.uci.slice(0, 2), o.uci.slice(2, 4), 'rim']), ...shown.map(([o, b]) => [o.uci.slice(0, 2), o.uci.slice(2, 4), b])]);
-  };
+  const COLORS = ['blue', 'yellow'];
+  // Each move as an arrow. `brushes` gives each option's colour; null leaves it out.
+  const draw = brushes => board.arrows(d.options.map((o, i) => brushes[i] && [o.uci.slice(0, 2), o.uci.slice(2, 4), brushes[i]]).filter(Boolean));
 
   async function load() {
     const id = ++run;
@@ -58,7 +55,7 @@ async function blunder(root) {
     sound.play(ok ? 'good' : 'bad');
     if (!ok) shake(board.el);
     api('trainers/blunder/result', { ok, pid: d.pid });
-    draw(d.options.map(o => o.blunder ? 'blunder' : 'safe'));
+    draw(d.options.map(o => o.blunder ? 'red' : 'green'));
     coach(say, ok ? `Right. ${good.san} is safe.` : `${bad.san} is the blunder`, `After ${bad.san}: ${bad.text}`, ok ? 'good' : 'bad');
     [...choices.children].forEach((b, k) => { b.disabled = true; b.classList.add(d.options[k].blunder ? 'is-bad' : 'is-good'); });
     fill(after, h('dl.lines', h('dt', `How ${bad.san} is punished`), h('dd', bad.line), h('dt', `Why ${good.san} works`), h('dd', good.text)),
@@ -77,7 +74,6 @@ async function blunder(root) {
     }
   }
   stage(root, board, h('h1', 'Blunder preventer'), say, choices, after, tally);
-  board.el.classList.add('vivid');
   await load();
   const off = keys({ 1: () => pick(0), 2: () => pick(1) });
   return () => { run++; off(); board.destroy(); };
