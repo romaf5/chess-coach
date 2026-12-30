@@ -88,6 +88,11 @@ def test_traps_keep_their_promises():
     """The mistake is a mistake, the punishment and the escape are good moves, and the prize is real."""
 
     async def job(pool):
+        # Each look starts with a clear engine memory and has no time limit, so the numbers are the
+        # same in every run and on every computer. Some baits cost only 5 to 7 points, close to the bar.
+        def look(board, depth):
+            return pool.analyse(board, depth=depth, seconds=None, fresh=True)
+
         async def drop(board, uci, depths=(16, 20)):
             """What a move costs, in winning chances. A second, deeper look before calling it bad."""
             after = board.copy()
@@ -95,8 +100,7 @@ def test_traps_keep_their_promises():
             if after.is_checkmate():
                 return 0.0
             for depth in depths:
-                best, got = await asyncio.gather(
-                    pool.analyse(board, depth=depth, seconds=20), pool.analyse(after, depth=depth, seconds=20))
+                best, got = await asyncio.gather(look(board, depth), look(after, depth))
                 cost = best[0].win(board.turn) - got[0].win(board.turn)
                 if cost < 8:
                     break
@@ -122,7 +126,7 @@ def test_traps_keep_their_promises():
                 if not fall.is_checkmate():
                     bad.append("no mate")
             else:
-                win = (await pool.analyse(fall, depth=18, seconds=20))[0].win(setter)
+                win = (await look(fall, 18))[0].win(setter)
                 if win < (75 if t["prize"] == "material" else 52):  # "Better position": the Vienna is about half a pawn
                     bad.append(f"the prize is only {win:.0f}%")
 

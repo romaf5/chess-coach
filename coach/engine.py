@@ -100,16 +100,23 @@ class Pool:
             self.free.put_nowait(engine)
 
     async def analyse(
-        self, board: chess.Board, *, depth: int = 16, multipv: int = 1, seconds: float = 2.0
+        self, board: chess.Board, *, depth: int = 16, multipv: int = 1, seconds: float | None = 2.0,
+        fresh: bool = False,
     ) -> list[Line]:
-        """Best lines, best first. A finished game returns a single line with no moves."""
+        """Best lines, best first. A finished game returns a single line with no moves.
+
+        The engine remembers earlier positions, so the same position can score a little differently
+        from one call to the next. `fresh` clears that memory first, and without a time limit
+        (`seconds=None`) the result is the same every time, on any computer.
+        """
         if board.is_checkmate():
             return [Line(-MATE if board.turn == chess.WHITE else MATE, 0, [], 0)]
         if not any(board.legal_moves) or board.is_insufficient_material():
             return [Line(0, None, [], 0)]
         async with self.use() as engine:
             infos = await engine.analyse(
-                board, chess.engine.Limit(depth=depth, time=seconds), multipv=multipv
+                board, chess.engine.Limit(depth=depth, time=seconds), multipv=multipv,
+                game=object() if fresh else None,  # a new game makes Stockfish clear its memory
             )
         return [to_line(i) for i in infos if "score" in i and i.get("pv")]
 
