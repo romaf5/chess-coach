@@ -227,16 +227,6 @@ cg-board square.goal { box-shadow: inset 0 0 0 5px var(--brass); background: rgb
 .marks .miss { background: var(--bad-soft); color: var(--bad); }
 .choices2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .choices2 button { font-size: 1.25rem; min-height: 60px; border-width: 2px; }
-.choices2 button { gap: 12px; }
-.choices2 i { width: 30px; height: 10px; border-radius: 5px; background: currentColor; flex: none; } /* the arrow's colour */
-.choices2 .opt0 { --opt: #003088; border-color: var(--opt); } /* the board's blue and yellow arrows */
-.choices2 .opt1 { --opt: #e68f00; border-color: var(--opt); }
-:root[data-theme="dark"] .choices2 .opt0 { --opt: #6f9cf0; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .choices2 .opt0 { --opt: #6f9cf0; } }
-.choices2 .opt0 i, .choices2 .opt1 i { background: var(--opt); }
-.choices2 button:not(:disabled):hover { background: color-mix(in srgb, var(--opt) 14%, var(--surface)); border-color: var(--opt); }
-.choices2 .is-good i { background: var(--good); }
-.choices2 .is-bad i { background: var(--bad); }
 .choices2 .is-good { background: var(--good-soft); border-color: var(--good); opacity: 1; }
 .choices2 .is-bad { background: var(--bad-soft); border-color: var(--bad); opacity: 1; }
 .lines { display: grid; gap: 2px; margin-bottom: 12px; }
