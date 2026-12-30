@@ -44,7 +44,7 @@ export default async function home(root) {
         h('div', h('dt', 'Due for review'), h('dd', due))),
       h('section.activity', h('h2', 'Your last six months'), heatmap(p.activity),
         h('p.muted.small', d.streak ? `${d.streak} day${d.streak > 1 ? 's' : ''} in a row.` : 'Train today to start a streak.')))));
-  board.ground.redrawAll();
+  board.redrawAll();
   return () => { stop?.(); board.destroy(); };
 }
 

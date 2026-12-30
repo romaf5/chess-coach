@@ -9,6 +9,14 @@ const side = c => (c === 'w' ? 'white' : 'black');
 const toMove = uci => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
 const ends = uci => (uci ? [uci.slice(0, 2), uci.slice(2, 4)] : null);
 const PIECES = { q: 'queen', r: 'rook', b: 'bishop', n: 'knight' };
+// Extra arrow colours. `rim` goes under another arrow, so it stands out on light and dark squares.
+const BRUSHES = {
+  orange: { key: 'or', color: '#ff8a00', opacity: 1, lineWidth: 11 },
+  violet: { key: 'vi', color: '#5b2bd6', opacity: 1, lineWidth: 11 },
+  safe: { key: 'sa', color: '#1a7a43', opacity: 1, lineWidth: 11 },
+  blunder: { key: 'bl', color: '#c62a20', opacity: 1, lineWidth: 11 },
+  rim: { key: 'rim', color: '#fff', opacity: 1, lineWidth: 16 },
+};
 
 export class Board {
   constructor({ orientation = 'white', onMove, evalBar = false, coordinates = true } = {}) {
@@ -24,7 +32,7 @@ export class Board {
       orientation, coordinates, animation: { enabled: !still.matches, duration: 200 },
       premovable: { enabled: false },
       movable: { free: false, color: undefined, events: { after: (a, b) => this.#dropped(a, b) } },
-      drawable: { enabled: true, defaultSnapToValidMove: true },
+      drawable: { enabled: true, defaultSnapToValidMove: true, brushes: BRUSHES },
     });
     this.#turned();
     this.inner.addEventListener('pointerdown', e => this.onSquare && e.button === 0 && this.onSquare(this.squareAt(e)));
@@ -70,6 +78,7 @@ export class Board {
       this.ucis = [];
     }
     this.who = who;
+    this.only = null;
     this.arrows(); this.mark(); this.glyph();
   }
 
@@ -82,7 +91,8 @@ export class Board {
 
   #back() { return this.chess.undo() && this.ucis.pop(); }
 
-  allow(who) { this.who = who; this.#draw(); }
+  // `only` limits the moves to a list like ['e2e4', 'g1f3'].
+  allow(who, only = null) { this.who = who; this.only = only; this.#draw(); }
 
   // Play a move given as "e2e4" / "e7e8q". Returns the chess.js move, or null if illegal.
   play(uci, quiet = false) {
@@ -108,7 +118,21 @@ export class Board {
     this.ground.set({ highlight: { custom } });
   }
 
-  flip() { this.ground.toggleOrientation(); this.#turned(); }
+  flip() { this.ground.toggleOrientation(); this.#rebuilt(); this.#turned(); }
+
+  redrawAll() { this.ground.redrawAll(); this.#rebuilt(); }
+
+  // Chessground rebuilds the board's elements on a flip. A redraw it scheduled just before still
+  // draws the arrows into the old elements and then counts them as drawn, so the new board shows
+  // none. Drawing once more after that redraw puts them on the board that is on screen.
+  #rebuilt() {
+    requestAnimationFrame(() => {
+      const { state } = this.ground;
+      if (state.dom.destroyed) return;
+      state.drawable.prevSvgHash = '';
+      state.dom.redrawNow();
+    });
+  }
 
   #turned() {
     this.bar?.classList.toggle('flipped', this.orientation === 'black');
@@ -145,7 +169,10 @@ export class Board {
     if (!slide) { animation.current = undefined; animation.enabled = false; }
     const dests = new Map();
     const mine = this.who === 'both' || this.who === this.turn;
-    if (mine) for (const m of this.chess.moves({ verbose: true })) dests.set(m.from, [...(dests.get(m.from) || []), m.to]);
+    if (mine) for (const m of this.chess.moves({ verbose: true })) {
+      if (this.only && !this.only.some(uci => uci.startsWith(m.from + m.to))) continue;
+      dests.set(m.from, [...(dests.get(m.from) || []), m.to]);
+    }
     this.ground.set({
       fen: this.chess.fen(), turnColor: this.turn, lastMove: ends(this.ucis.at(-1)) || undefined,
       check: this.chess.inCheck() ? this.turn : false, selected: undefined,
@@ -190,6 +217,6 @@ export function sans(fen, ucis) {
 export function stage(root, board, ...panel) {
   const side = h('div.panel', panel);
   root.append(h('div.stage', h('div.boardcol', board.el), side));
-  board.ground.redrawAll();
+  board.redrawAll();
   return side;
 }

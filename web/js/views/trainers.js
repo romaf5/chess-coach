@@ -19,7 +19,12 @@ export default async function trainers(root, [kind, arg]) {
 async function blunder(root) {
   const board = new Board(), say = h('div.coach'), choices = h('div.choices2'), after = h('div'), tally = h('p.muted.small');
   let d, done = false, right = 0, total = 0, run = 0, ahead = null;
-  const arrow = (o, brush) => [o.uci.slice(0, 2), o.uci.slice(2, 4), brush];
+  const COLORS = ['orange', 'violet'];
+  // Each move as an arrow on a white rim. `brushes` gives each option's colour; null leaves it out.
+  const draw = brushes => {
+    const shown = d.options.map((o, i) => [o, brushes[i]]).filter(([, b]) => b);
+    board.arrows([...shown.map(([o]) => [o.uci.slice(0, 2), o.uci.slice(2, 4), 'rim']), ...shown.map(([o, b]) => [o.uci.slice(0, 2), o.uci.slice(2, 4), b])]);
+  };
 
   async function load() {
     const id = ++run;
@@ -31,18 +36,29 @@ async function blunder(root) {
     done = false;
     const color = d.fen.split(' ')[1] === 'w' ? 'white' : 'black';
     board.set(d.fen, { orientation: color });
-    board.arrows([arrow(d.options[0], 'blue'), arrow(d.options[1], 'yellow')]);
-    coach(say, `You are ${color === 'white' ? 'White' : 'Black'}. Which move is safe?`, 'One of these is a real blunder. For each, imagine it played and look at your opponent\'s checks and captures.');
-    fill(choices, d.options.map((o, i) => h('button', { class: 'opt' + i, onclick: () => pick(i) }, o.san)));
+    board.allow(color, d.options.map(o => o.uci));
+    draw(COLORS);
+    coach(say, `You are ${color === 'white' ? 'White' : 'Black'}. Which move is safe?`, 'One of the two arrows is a real blunder. For each, imagine it played and look at your opponent\'s checks and captures. Then play the safe one, or pick its button.');
+    fill(choices, d.options.map((o, i) => h('button', {
+      class: 'opt' + i, onclick: () => pick(i),
+      onpointerenter: () => !done && draw(COLORS.map((c, k) => k === i ? c : null)),
+      onpointerleave: () => !done && draw(COLORS),
+    }, h('i', { 'aria-hidden': 'true' }), o.san)));
   }
+  board.onMove = move => {
+    const i = d.options.findIndex(o => o.uci.startsWith(move.from + move.to));
+    if (i >= 0) pick(i);
+  };
   async function pick(i) {
     if (done) return;
     done = true; total++;
+    board.allow(null);
     const chosen = d.options[i], bad = d.options.find(o => o.blunder), good = d.options.find(o => !o.blunder), ok = !chosen.blunder;
     right += ok;
     sound.play(ok ? 'good' : 'bad');
     if (!ok) shake(board.el);
     api('trainers/blunder/result', { ok, pid: d.pid });
+    draw(d.options.map(o => o.blunder ? 'blunder' : 'safe'));
     coach(say, ok ? `Right. ${good.san} is safe.` : `${bad.san} is the blunder`, `After ${bad.san}: ${bad.text}`, ok ? 'good' : 'bad');
     [...choices.children].forEach((b, k) => { b.disabled = true; b.classList.add(d.options[k].blunder ? 'is-bad' : 'is-good'); });
     fill(after, h('dl.lines', h('dt', `How ${bad.san} is punished`), h('dd', bad.line), h('dt', `Why ${good.san} works`), h('dd', good.text)),
@@ -61,6 +77,7 @@ async function blunder(root) {
     }
   }
   stage(root, board, h('h1', 'Blunder preventer'), say, choices, after, tally);
+  board.el.classList.add('vivid');
   await load();
   const off = keys({ 1: () => pick(0), 2: () => pick(1) });
   return () => { run++; off(); board.destroy(); };
